@@ -4,7 +4,7 @@
 [![Estado](https://img.shields.io/badge/estado-beta_privada-orange)](STATUS.md)
 [![Docs license](https://img.shields.io/badge/docs-CC_BY_4.0-lightgrey)](LICENSE)
 [![Plantilla agéntica](https://img.shields.io/badge/.claude--system-MIT-green)](LICENSE)
-[![Backend tests](https://img.shields.io/badge/backend-199%2F199-brightgreen)](STATUS.md)
+[![Backend tests](https://img.shields.io/badge/backend-200%2F200-brightgreen)](STATUS.md)
 [![Frontend unit](https://img.shields.io/badge/frontend_unit-219%2F219-brightgreen)](STATUS.md)
 [![Frontend E2E](https://img.shields.io/badge/frontend_E2E-14%2F14-brightgreen)](STATUS.md)
 

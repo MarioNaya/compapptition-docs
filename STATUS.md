@@ -52,7 +52,7 @@ Detalle en [`docs/40-sistema-agentico/`](docs/40-sistema-agentico/) y plantilla 
 
 | Suite | Resultado |
 |---|---|
-| Backend JUnit | 199 / 199 ✅ |
+| Backend JUnit | 200 / 200 ✅ |
 | Frontend unit (Karma + Jasmine) | 219 / 219 ✅ |
 | Frontend E2E (Playwright + Mailpit) | 14 / 14 ejecutables ✅ (3 skipped pendientes de helpers seed para 0.0.2) |
 | Cobertura unit frontend (statements / branches / functions / lines) | 84.87 / 62.93 / 81.32 / 86.19 — threshold bloqueante en `karma.conf.js` |
