@@ -1,5 +1,13 @@
 # Compapption — Documentación oficial
 
+[![Release](https://img.shields.io/badge/release-v0.0.1-blue)](CHANGELOG.md)
+[![Estado](https://img.shields.io/badge/estado-beta_privada-orange)](STATUS.md)
+[![Docs license](https://img.shields.io/badge/docs-CC_BY_4.0-lightgrey)](LICENSE)
+[![Plantilla agéntica](https://img.shields.io/badge/.claude--system-MIT-green)](LICENSE)
+[![Backend tests](https://img.shields.io/badge/backend-199%2F199-brightgreen)](STATUS.md)
+[![Frontend unit](https://img.shields.io/badge/frontend_unit-219%2F219-brightgreen)](STATUS.md)
+[![Frontend E2E](https://img.shields.io/badge/frontend_E2E-14%2F14-brightgreen)](STATUS.md)
+
 App web para gestionar competiciones deportivas amateur. Federa lo que hoy se hace a mano en grupos de WhatsApp y hojas de cálculo: alta de equipos, calendario de partidos, resultados y clasificación, mensajería, soporte. Pensada para ligas locales y torneos puntuales.
 
 **Versión documentada:** v0.0.1 (release inicial, 2026-05).
@@ -33,6 +41,15 @@ Este repositorio acompaña a la app **Compapption** y a su Trabajo de Fin de Gra
 1. **Tribunal y revisores** del TFG — todo lo necesario para evaluar el proyecto está aquí.
 2. **Curioso técnico** que quiere ver una aplicación real con auditorías honestas, decisiones documentadas y un proceso reproducible.
 3. **Otro proyecto que quiera arrancar con un sistema agéntico parecido** — el directorio [`.claude-system/`](.claude-system/) es una plantilla reutilizable bajo licencia MIT.
+
+## Documentación auto-generada del código
+
+| Tipo | Herramienta | Cómo regenerar | Plan de publicación |
+|---|---|---|---|
+| API Java (Javadoc) | `maven-javadoc-plugin 3.10.1` | `./mvnw javadoc:javadoc` en `compapptition/api` | GitHub Pages del repo de código en cada release. Empaquetable como JAR offline con `./mvnw javadoc:jar` (entregable al tribunal). |
+| API Angular (Compodoc) | `@compodoc/compodoc 1.2.1` | `npm run compodoc` en `compapptition/front-web` | GitHub Pages del repo de código en cada release. |
+
+El **manual técnico narrado** que sintetiza ambos vive en [`docs/20-manual-tecnico/`](docs/20-manual-tecnico/) — punto de entrada [`docs/20-manual-tecnico/README.md`](docs/20-manual-tecnico/README.md).
 
 ## Capturas
 
