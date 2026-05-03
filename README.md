@@ -1,0 +1,52 @@
+# Compapption — Documentación oficial
+
+App web para gestionar competiciones deportivas amateur. Federa lo que hoy se hace a mano en grupos de WhatsApp y hojas de cálculo: alta de equipos, calendario de partidos, resultados y clasificación, mensajería, soporte. Pensada para ligas locales y torneos puntuales.
+
+**Versión documentada:** v0.0.1 (release inicial, 2026-05).
+**Estado:** beta privada — abierta a feedback.
+
+## Empezar a leer
+
+| Quieres… | Ve a |
+|---|---|
+| Saber **qué es Compapption** en 5 minutos | [`docs/00-overview/`](docs/00-overview/) |
+| Leer la **memoria académica del TFG** | [`docs/10-memoria/memoria-tfg.md`](docs/10-memoria/memoria-tfg.md) |
+| Entender **cómo está construida** | [`docs/20-manual-tecnico/`](docs/20-manual-tecnico/) |
+| Aprender a **usar la app** como organizador o jugador | manual de usuario público (servido junto a la app) |
+| Ver **cómo se construyó** con un sistema multi-agente de Claude Code | [`docs/40-sistema-agentico/`](docs/40-sistema-agentico/) |
+| Repasar las **decisiones de diseño** | [`docs/50-decisiones/`](docs/50-decisiones/) |
+| Auditar **arquitectura y seguridad** | [`docs/60-auditorias/`](docs/60-auditorias/) |
+
+## Lo importante en una pantalla
+
+- **Stack:** Spring Boot 4 + Java 21 + MySQL en backend; Angular 21 zoneless + Tailwind 4 en frontend web.
+- **Auth:** JWT corto (15 min) + refresh cookie HttpOnly, RBAC con cinco roles por competición.
+- **Tamaño:** 24 entidades, 17 controladores, 113 endpoints (105 en uso público + 8 reservados para 0.0.2).
+- **Tests:** suite real automatizada — ver [`STATUS.md`](STATUS.md) para cifras concretas.
+- **Auditorías:** 4 originales (arquitectura back/front, seguridad back/front) + 6 re-auditorías post-sprint, todas en `docs/60-auditorias/`.
+- **Sistema agéntico:** repo construido con un equipo de subagentes de Claude Code (13 vigentes: 3 designers + 3 implementers + 1 reviewer + 4 auditores + 2 utilidad) — la metodología es parte de la entrega.
+
+## Por qué este repo es público
+
+Este repositorio acompaña a la app **Compapption** y a su Trabajo de Fin de Grado. Contiene la memoria, el manual técnico, las decisiones que dieron forma al producto y el sistema multi-agente con el que se construyó. Sirve para tres audiencias:
+
+1. **Tribunal y revisores** del TFG — todo lo necesario para evaluar el proyecto está aquí.
+2. **Curioso técnico** que quiere ver una aplicación real con auditorías honestas, decisiones documentadas y un proceso reproducible.
+3. **Otro proyecto que quiera arrancar con un sistema agéntico parecido** — el directorio [`.claude-system/`](.claude-system/) es una plantilla reutilizable bajo licencia MIT.
+
+## Capturas
+
+Las capturas de la beta y del manual de usuario se publican junto a la app en https://compapptition.com cuando el despliegue público esté listo. Se incluirán aquí en el siguiente release.
+
+## Contacto y licencia
+
+- Autor: Mario Naya de Luis.
+- Contacto académico: `contacto@marionaya.com`.
+- Documentación: licencia **CC BY 4.0** (ver [`LICENSE`](LICENSE)).
+- Plantilla `.claude-system/`: licencia **MIT**.
+
+## Releases
+
+- `v0.0.1` (2026-05) — release inicial, este repo. Beta privada con organizador, jugador, calendario, resultados, clasificación, mensajería 1-a-1 y tickets de soporte.
+
+Ver [`CHANGELOG.md`](CHANGELOG.md) para el detalle por versión y [`MAINTENANCE.md`](MAINTENANCE.md) para cómo se regenera la documentación cuando salga 0.0.2.

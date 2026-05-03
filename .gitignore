@@ -1,0 +1,31 @@
+# Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local Claude Code state — no se publica
+.claude/settings.local.json
+.claude/.cache/
+.claude/projects/
+
+# Memoria persistente real — sólo se publican los `.example.md`
+.claude-system/CONTEXTO.md
+.claude-system/session-log.md
+
+# Build artefacts (no aplican aquí, pero por si alguien clona junto al código)
+node_modules/
+target/
+dist/
+*.log
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*-credentials.json
