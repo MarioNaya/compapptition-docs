@@ -1,4 +1,4 @@
-# STATUS — Compapption v0.0.1
+# STATUS — Compapptition v0.0.1
 
 > **Foto:** 2026-05-03 al cierre del Sprint 6 ampliado. Las cifras se actualizan en cada release. Si lees esto y la versión es posterior, contrasta con [`CHANGELOG.md`](CHANGELOG.md).
 

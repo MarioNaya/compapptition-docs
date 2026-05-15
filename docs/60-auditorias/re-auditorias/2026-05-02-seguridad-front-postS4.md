@@ -9,7 +9,7 @@
 
 Este sprint cierra los 9 hallazgos client-side previstos (SF-5, SF-7, SF-8, SF-9, SF-11, SF-12, SF-13, SF-14, SF-15) con código de calidad y comentarios que documentan el "por qué" de cada decisión. La parte del refactor de auth (eliminación total de `USER_KEY` y `REFRESH_TOKEN_KEY` de localStorage, single-flight refresh con cookie HttpOnly) también está limpia. El honeypot está bien implementado, la limpieza del token reset funciona, el storage event no tiene loop, y el `import()` dinámico para resetFeatureServices es elegante.
 
-**Pero se introduce una regresión de defensa en profundidad que es paradójicamente más grave que el problema que pretendía mitigar.** La meta CSP de T4.9 declara `connect-src 'self'`, y `environment.prod.ts` apunta a `https://api.compapption.com` mientras el frontend se sirve desde otro origen (lo confirma la existencia de `FRONTEND_URL` en el backend y la configuración CORS). En cuanto se haga `ng build --configuration production` y se sirva tras el dominio real, **todos los XHR del SPA al API serán bloqueados por el navegador** con `Refused to connect to 'https://api.compapption.com/...' because it violates the document's Content-Security-Policy directive`. La app no puede arrancar. SF-24 es 🔴 bloqueante de lanzamiento.
+**Pero se introduce una regresión de defensa en profundidad que es paradójicamente más grave que el problema que pretendía mitigar.** La meta CSP de T4.9 declara `connect-src 'self'`, y `environment.prod.ts` apunta a `https://api.compapptition.com` mientras el frontend se sirve desde otro origen (lo confirma la existencia de `FRONTEND_URL` en el backend y la configuración CORS). En cuanto se haga `ng build --configuration production` y se sirva tras el dominio real, **todos los XHR del SPA al API serán bloqueados por el navegador** con `Refused to connect to 'https://api.compapptition.com/...' because it violates the document's Content-Security-Policy directive`. La app no puede arrancar. SF-24 es 🔴 bloqueante de lanzamiento.
 
 | Severidad | Nuevos en S4 | Cantidad acumulada abierta | IDs nuevos |
 |---|---|---|---|
@@ -79,11 +79,11 @@ connect-src 'self';
 ```
 `'self'` significa, según la spec CSP-3, **el mismo scheme + host + port** que el documento HTML que la sirve.
 
-`environment.prod.ts` apunta a `https://api.compapption.com`:
+`environment.prod.ts` apunta a `https://api.compapptition.com`:
 ```ts
 export const environment = {
   production: true,
-  apiUrl: 'https://api.compapption.com',
+  apiUrl: 'https://api.compapptition.com',
 };
 ```
 
@@ -92,23 +92,23 @@ Y la configuración CORS del backend (`api/src/main/resources/application-prod.p
 app.cors.allowed-origins=${app.frontend-url}
 ```
 
-El `README.md` del API (línea 410) confirma: `FRONTEND_URL: HTTPS obligatorio en producción` — implicando que es un dominio distinto. La existencia misma de la configuración CORS demuestra que **frontend y API se sirven desde orígenes distintos** (probablemente `compapption.com` vs `api.compapption.com`, o `app.compapption.com` vs `api.compapption.com`).
+El `README.md` del API (línea 410) confirma: `FRONTEND_URL: HTTPS obligatorio en producción` — implicando que es un dominio distinto. La existencia misma de la configuración CORS demuestra que **frontend y API se sirven desde orígenes distintos** (probablemente `compapptition.com` vs `api.compapptition.com`, o `app.compapptition.com` vs `api.compapptition.com`).
 
 El comentario en `index.html:25-26` afirma "el reverse proxy hosting compartido sirve frontend y API en el mismo dominio" — **ese comentario contradice la realidad de la configuración actual del proyecto**. Bien el comentario, bien la CSP, bien el `environment.prod.ts` están fuera de sincronía con el plan de despliegue real.
 
 **Vector de fallo (no es un ataque, es un fallo funcional total):**
 ```
 1. Mario hace `ng build --configuration production`.
-2. Sirve dist/.../browser/ desde compapption.com.
-3. Usuario abre https://compapption.com/auth/login.
-4. La página carga (HTML + JS + CSS son todos same-origin con compapption.com).
+2. Sirve dist/.../browser/ desde compapptition.com.
+3. Usuario abre https://compapptition.com/auth/login.
+4. La página carga (HTML + JS + CSS son todos same-origin con compapptition.com).
 5. Usuario introduce credenciales y hace submit.
 6. AuthService.login() invoca:
-   POST https://api.compapption.com/auth/login
+   POST https://api.compapptition.com/auth/login
 7. El navegador, ANTES de hacer la petición, comprueba la meta CSP del documento:
-   connect-src 'self' → 'self' = compapption.com (NO incluye api.compapption.com)
+   connect-src 'self' → 'self' = compapptition.com (NO incluye api.compapptition.com)
 8. El navegador BLOQUEA la petición y emite en consola:
-   "Refused to connect to 'https://api.compapption.com/auth/login'
+   "Refused to connect to 'https://api.compapptition.com/auth/login'
     because it violates the following Content Security Policy directive:
     connect-src 'self'"
 9. La promesa del fetch rechaza con TypeError "NetworkError when attempting to fetch".
@@ -135,7 +135,7 @@ El comentario en `index.html:25-26` afirma "el reverse proxy hosting compartido 
   font-src 'self' https://fonts.gstatic.com data:;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   script-src 'self';
-  connect-src 'self' https://api.compapption.com;
+  connect-src 'self' https://api.compapptition.com;
   frame-ancestors 'none';
   base-uri 'self';
   form-action 'self'
@@ -143,10 +143,10 @@ El comentario en `index.html:25-26` afirma "el reverse proxy hosting compartido 
 ```
 Y actualizar también el comentario explicativo (`index.html:25-26`).
 
-Limitación: si en el futuro el dominio del API cambia (por ejemplo se rota a `api-v2.compapption.com`), hay que recordar actualizar el meta. Asumible para un TFG.
+Limitación: si en el futuro el dominio del API cambia (por ejemplo se rota a `api-v2.compapptition.com`), hay que recordar actualizar el meta. Asumible para un TFG.
 
 **Opción B — Servir API y frontend desde el mismo origen vía reverse proxy real:**
-Configurar hosting compartido (o Nginx en su VPS) para que `compapption.com/api/*` haga proxy_pass a la JAR Spring Boot, y `compapption.com/*` sirva el dist Angular. En ese caso:
+Configurar hosting compartido (o Nginx en su VPS) para que `compapptition.com/api/*` haga proxy_pass a la JAR Spring Boot, y `compapptition.com/*` sirva el dist Angular. En ese caso:
 - `environment.prod.ts: apiUrl: '/api'` (relativo).
 - CSP queda como está (`connect-src 'self'`).
 - Beneficio extra: cookie HttpOnly del refresh token deja de ser cross-site (más seguro), no hace falta `withCredentials: true` ni configurar `SameSite=None`.
@@ -157,7 +157,7 @@ Es la opción "correcta" de arquitectura, pero requiere coordinación con el pla
 Si quien sirve el `index.html` es Spring Boot (improbable; usualmente el HTML estático va por Nginx/hosting compartido), emitir la CSP desde ahí con el origen API añadido. Eliminar la `<meta>` de `index.html`. Menos defensa en profundidad (un atacante que controle el HTML puede neutralizar la meta, pero también puede neutralizar el header).
 
 **Esfuerzo:** XS (Opción A: 1 línea + comentario actualizado).
-**Riesgo de regresión:** Cero — `'self' https://api.compapption.com` es estrictamente más permisivo que `'self'` solo para esa directiva.
+**Riesgo de regresión:** Cero — `'self' https://api.compapptition.com` es estrictamente más permisivo que `'self'` solo para esa directiva.
 
 **Verificación post-fix:**
 ```bash
@@ -220,7 +220,7 @@ Pasa los criterios estándar. **Sin issues a11y.**
 **Si frontend y API son same-origin → NO** (el SSE es un tipo de fetch, EventSource respeta CSP `connect-src` igual que XHR; `'self'` lo cubre).
 **Si frontend y API son cross-origin → SÍ, queda bloqueado igual que el resto del XHR (SF-24).**
 
-La fix de SF-24 (Opción A: añadir `https://api.compapption.com` a `connect-src`) **también arregla el SSE** automáticamente.
+La fix de SF-24 (Opción A: añadir `https://api.compapptition.com` a `connect-src`) **también arregla el SSE** automáticamente.
 
 ### V9. ¿El refresh interceptor tiene race condition tras el cambio?
 Verificado: `refresh.interceptor.ts` usa el patrón **single-flight** con `BehaviorSubject` + flag `isRefreshing`. Múltiples requests concurrentes que reciben 401 se cuelan al `accessTokenSubject`, esperan al primer refresh y reintentan con el nuevo token. El flag `isRefreshing` se resetea tanto en `next` como en `catchError`. **OK, sin race.**
@@ -246,7 +246,7 @@ Verificado: `refresh.interceptor.ts` usa el patrón **single-flight** con `Behav
 6. **SF-20** — Self-host de Google Fonts (mejora CSP + rendimiento + privacidad).
 
 ### Recomendación adicional Sprint 5
-- **Coherencia comentario CSP en `index.html`**: cuando se aplique el fix SF-24, actualizar el comentario para que refleje la realidad del despliegue (frontend en `compapption.com`, API en `api.compapption.com`, ambos en infraestructura hosting compartido pero distintos orígenes web).
+- **Coherencia comentario CSP en `index.html`**: cuando se aplique el fix SF-24, actualizar el comentario para que refleje la realidad del despliegue (frontend en `compapptition.com`, API en `api.compapptition.com`, ambos en infraestructura hosting compartido pero distintos orígenes web).
 - **Documentar el dominio del despliegue** en `docs/contexto/DECISIONES.md` o en un nuevo fichero `docs/despliegue/dominios.md`. Hoy no está documentado y es la causa de SF-24.
 - **Añadir un script de pre-deploy** en `package.json` que parsee la meta CSP y verifique que `connect-src` contiene `environment.prod.ts.apiUrl`. Evita regresiones futuras.
 - **Smoke test E2E mínimo**: tras `ng build --configuration production`, servir el dist con `npx http-server dist/.../browser` y abrir manualmente para confirmar que el login funciona contra el API real. Hoy `ng build --configuration=development` pasó (verificación citada en el contexto), pero ese build NO contiene la meta CSP procesada por el bundler de la misma forma que prod.
@@ -288,7 +288,7 @@ img-src 'self' data: https://res.cloudinary.com;
 font-src 'self' https://fonts.gstatic.com data:;
 style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
 script-src 'self';
-connect-src 'self';   ← BLOQUEA api.compapption.com (SF-24)
+connect-src 'self';   ← BLOQUEA api.compapptition.com (SF-24)
 frame-ancestors 'none';
 base-uri 'self';
 form-action 'self';
@@ -299,7 +299,7 @@ Idéntica a la meta. No tiene impacto sobre el SPA porque el SPA no se sirve des
 
 **Tras el fix SF-24 (Opción A):**
 ```
-connect-src 'self' https://api.compapption.com;
+connect-src 'self' https://api.compapptition.com;
 ```
 
 ---

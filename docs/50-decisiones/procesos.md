@@ -8,7 +8,7 @@ Decisiones meta sobre **cómo se trabajó** el proyecto: sistema agéntico, gobe
 
 ### D14 (2026-03-08) — NGX-Admin como plantilla base
 
-Inicialmente: usar **NGX-Admin** como plantilla base del frontend real, aplicando encima el design system de Compapption. Razón: acelerar reutilizando layouts admin probados.
+Inicialmente: usar **NGX-Admin** como plantilla base del frontend real, aplicando encima el design system de Compapptition. Razón: acelerar reutilizando layouts admin probados.
 
 ### D15 (2026-03-08, supercede D14) — CoreUI Angular en lugar de NGX-Admin
 

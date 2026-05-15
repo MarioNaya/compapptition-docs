@@ -1,6 +1,6 @@
 # `archive/` — Material histórico no canónico
 
-Este directorio guarda artefactos del proyecto Compapption que **dejaron de ser canónicos** en algún momento durante el desarrollo y se conservan para preservar trazabilidad.
+Este directorio guarda artefactos del proyecto Compapptition que **dejaron de ser canónicos** en algún momento durante el desarrollo y se conservan para preservar trazabilidad.
 
 > **No leas estos ficheros como guía actual.** Para la versión vigente, ve a [`docs/`](../docs/) o a [`.claude-system/`](../.claude-system/).
 

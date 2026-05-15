@@ -1,6 +1,6 @@
 # Decisiones de producto
 
-Decisiones que afectan al **alcance funcional** de Compapption: qué entra, qué se posterga, qué se hace de forma inesperada.
+Decisiones que afectan al **alcance funcional** de Compapptition: qué entra, qué se posterga, qué se hace de forma inesperada.
 
 ## D17 (2026-04-22) — Adopción del prototipo *Claude Design* + arquitectura desacoplada Angular
 

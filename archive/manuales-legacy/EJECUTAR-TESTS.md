@@ -1,4 +1,4 @@
-# Ejecutar Tests — Compapption Backend
+# Ejecutar Tests — Compapptition Backend
 
 ## Requisitos previos
 
@@ -99,12 +99,12 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 cd backend/competiciones-api/postman
 
 # Ejecución básica (salida en consola)
-newman run compapption-api.postman_collection.json \
-  -e compapption-local.postman_environment.json
+newman run compapptition-api.postman_collection.json \
+  -e compapptition-local.postman_environment.json
 
 # Con informe HTML (recomendado)
-newman run compapption-api.postman_collection.json \
-  -e compapption-local.postman_environment.json \
+newman run compapptition-api.postman_collection.json \
+  -e compapptition-local.postman_environment.json \
   -r htmlextra --reporter-htmlextra-export informe.html
 ```
 

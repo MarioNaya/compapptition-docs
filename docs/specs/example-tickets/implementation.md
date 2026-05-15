@@ -14,22 +14,22 @@
 
 | Path | Verbo | Notas |
 |---|---|---|
-| `<repo-codigo>/api/src/main/java/com/compapption/api/entity/Ticket.java` | new | entity |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/entity/EstadoTicket.java` | new | enum |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/dto/TicketSimpleDTO.java` | new | listados |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/dto/TicketDetalleDTO.java` | new | vista individual |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/request/ticket/CrearTicketRequest.java` | new | input |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/request/ticket/ActualizarEstadoTicketRequest.java` | new | input |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/repository/TicketRepository.java` | new | queries por filtro |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/mapper/TicketMapper.java` | new | MapStruct |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/service/TicketService.java` | new | lógica de negocio |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/controller/TicketController.java` | new | endpoints REST |
-| `<repo-codigo>/api/src/main/java/com/compapption/api/service/EmailService.java` | modified | + `enviarNotificacionAdminTicket` |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/entity/Ticket.java` | new | entity |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/entity/EstadoTicket.java` | new | enum |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/dto/TicketSimpleDTO.java` | new | listados |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/dto/TicketDetalleDTO.java` | new | vista individual |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/request/ticket/CrearTicketRequest.java` | new | input |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/request/ticket/ActualizarEstadoTicketRequest.java` | new | input |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/repository/TicketRepository.java` | new | queries por filtro |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/mapper/TicketMapper.java` | new | MapStruct |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/service/TicketService.java` | new | lógica de negocio |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/controller/TicketController.java` | new | endpoints REST |
+| `<repo-codigo>/api/src/main/java/com/compapptition/api/service/EmailService.java` | modified | + `enviarNotificacionAdminTicket` |
 | `<repo-codigo>/api/src/main/resources/application.properties` | modified | + `app.support.admin-email` |
 | `<repo-codigo>/api/src/main/resources/application-prod.properties` | modified | idem |
 | `<repo-codigo>/api/migrations/006-ticket.sql` | new | migration |
-| `<repo-codigo>/api/src/test/java/com/compapption/api/mapper/TicketMapperTest.java` | new | 5 tests |
-| `<repo-codigo>/api/src/test/java/com/compapption/api/service/TicketServiceTest.java` | new | 15 tests |
+| `<repo-codigo>/api/src/test/java/com/compapptition/api/mapper/TicketMapperTest.java` | new | 5 tests |
+| `<repo-codigo>/api/src/test/java/com/compapptition/api/service/TicketServiceTest.java` | new | 15 tests |
 
 ### Frontend
 

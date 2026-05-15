@@ -1,6 +1,6 @@
 # MAINTENANCE — Cómo regenerar este repo en una nueva release
 
-Este fichero existe para que **el yo de dentro de seis meses** (o cualquier otra persona) pueda traer una nueva versión de Compapption a este repositorio sin partir de cero ni recordar de memoria por qué hay nueve ficheros de manual técnico en lugar de uno.
+Este fichero existe para que **el yo de dentro de seis meses** (o cualquier otra persona) pueda traer una nueva versión de Compapptition a este repositorio sin partir de cero ni recordar de memoria por qué hay nueve ficheros de manual técnico en lugar de uno.
 
 ## Principios que sostienen la estructura
 

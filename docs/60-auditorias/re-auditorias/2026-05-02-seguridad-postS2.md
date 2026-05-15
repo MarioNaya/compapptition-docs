@@ -69,7 +69,7 @@ Solo se listan IDs con cambio en S2 o relevantes. Resto se mantiene contra post-
 | S-27 | 🔵 | ABIERTO | ABIERTO | ABIERTO | **ABIERTO** | no se invalida JWT al cambiar password; Sprint 4 |
 | S-28 | 🔵 | ABIERTO | ABIERTO | ABIERTO | **ABIERTO** | falta CSP; Sprint 4 |
 | S-29 | 🔵 | ABIERTO | CERRADO | CERRADO | CERRADO | — |
-| **S-30** | 🔵 | ABIERTO | ABIERTO | ABIERTO | **CERRADO** ✅ | `application-prod.properties:18-22` activa `logging.level.root=WARN`, `com.compapption.api=INFO`, `org.springframework.security=WARN`, `org.hibernate.SQL=WARN`, `org.hibernate.orm.jdbc.bind=WARN`. Default dev sigue con `DEBUG`. |
+| **S-30** | 🔵 | ABIERTO | ABIERTO | ABIERTO | **CERRADO** ✅ | `application-prod.properties:18-22` activa `logging.level.root=WARN`, `com.compapptition.api=INFO`, `org.springframework.security=WARN`, `org.hibernate.SQL=WARN`, `org.hibernate.orm.jdbc.bind=WARN`. Default dev sigue con `DEBUG`. |
 | S-31 | 🟠 | nuevo S0 | ABIERTO | VERIFICAR | CERRADO (S1) | — |
 | S-32 | 🔵 | nuevo S0 | ABIERTO | ABIERTO | CERRADO (commit `368768a`) | — |
 | **S-33** | 🔵 | — | — | NUEVO S1 | **CERRADO** ✅ | `AuthController:40` `REFRESH_COOKIE_PATH = "/auth"` (era `/auth/refresh`). Logout ahora recibe la cookie correctamente. |
@@ -100,7 +100,7 @@ FRONTEND_URL=...                                  (.env / variable de entorno de
 
 Si Mario despliega el JAR con `--spring.profiles.active=prod` pero el `.env` del servidor mantiene `FRONTEND_URL=http://localhost:4200` (que es lo que viene de `.env.example`, exactamente la plantilla del repo), el resultado es:
 
-- El frontend público en `https://compapption.com` recibe **403 Invalid CORS request** en cada petición (rotura funcional inmediata, fácil de detectar).
+- El frontend público en `https://compapptition.com` recibe **403 Invalid CORS request** en cada petición (rotura funcional inmediata, fácil de detectar).
 - Pero no hay un fail-fast a nivel de arranque que diga "estás en perfil prod y `FRONTEND_URL` apunta a localhost". La aplicación arranca sin advertencia.
 
 **Caso peor (improbable pero posible):** `.env` con `FRONTEND_URL=` vacío. El placeholder `${FRONTEND_URL}` se expande a string vacío, `app.cors.allowed-origins` queda vacío, el `Arrays.stream(...).split(",").filter(s -> !s.isEmpty())` produce lista vacía, y **CorsConfig** + **SecurityConfig** rechazan TODOS los Origin headers. Vuelve a ser una rotura funcional, no un agujero de seguridad — pero confunde el diagnóstico.
@@ -282,7 +282,7 @@ Ninguno desde la perspectiva de seguridad de Sprint 3. Los bloqueantes pre-deplo
 
 8. **Paginación en endpoints sin acotar.** Lista de competiciones públicas, lista de partidos, lista de notificaciones, conversaciones, mensajes. Sin paginación + crecimiento lineal del dataset = ataque trivial de consumo de memoria del cliente y servidor. Elegir entre `Pageable`/`Page<T>` (Spring Data) o cursor-based (más complejo, mejor para SSE). En el contexto del TFG, `Pageable` con `size=20` por defecto es más que suficiente.
 
-9. **Proyecciones DTO directas en queries.** `@Query("SELECT new com.compapption.api.dto.... FROM ...")` o interface projections. Quita N+1 sin tener que poner `@EntityGraph` por todas partes.
+9. **Proyecciones DTO directas en queries.** `@Query("SELECT new com.compapptition.api.dto.... FROM ...")` o interface projections. Quita N+1 sin tener que poner `@EntityGraph` por todas partes.
 
 ### Saltar a Sprint 4 (defense-in-depth) si Sprint 3 se pospone
 

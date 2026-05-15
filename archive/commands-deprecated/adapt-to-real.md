@@ -15,7 +15,7 @@ El argumento es el nombre de la feature a adaptar (ej: "LogService", "PasswordRe
    - Identifica qué existe, qué falta, y las diferencias arquitectónicas
 
 3. **Generar código adaptado para CADA fichero necesario**, aplicando estas transformaciones:
-   - Package: `com.tfg.competiciones` → `com.compapption.api`
+   - Package: `com.tfg.competiciones` → `com.compapptition.api`
    - DTOs: si el guía usa un DTO, convertir a patrón Simple + Detalle del real
    - Imágenes: `String` url → `byte[]` imagen + `String` mimeType
    - LogMapper: si es el LogMapper, usar `@Component` manual (no MapStruct)
@@ -24,7 +24,7 @@ El argumento es el nombre de la feature a adaptar (ej: "LogService", "PasswordRe
 4. **Presentar el output** en este formato para cada fichero:
 
 ```
-## Fichero: src/main/java/com/compapption/api/[ruta]/[NombreFichero].java
+## Fichero: src/main/java/com/compapptition/api/[ruta]/[NombreFichero].java
 
 [Código completo listo para copiar]
 

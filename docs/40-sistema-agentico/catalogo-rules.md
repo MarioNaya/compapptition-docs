@@ -54,7 +54,7 @@ Una regla más que se quiso añadir en su día fue `backend-patterns.md` (receta
 1. Esos patrones **viven mejor en el manual técnico** ([`docs/20-manual-tecnico/`](../20-manual-tecnico/)), donde se mantienen sincronizados con el código real.
 2. Como regla cargada en cada sesión, eran ruido innecesario: Claude ya conoce los patrones de Spring Boot y Angular; sólo necesita las **decisiones específicas** del proyecto.
 
-Por eso quedaron en `archive/rules-deprecated/` y la regla `domain-knowledge.md` se concentró únicamente en **lo que es específico del dominio Compapption**, no en lo que es estándar del framework.
+Por eso quedaron en `archive/rules-deprecated/` y la regla `domain-knowledge.md` se concentró únicamente en **lo que es específico del dominio Compapptition**, no en lo que es estándar del framework.
 
 ## Cuándo añadir una nueva regla
 

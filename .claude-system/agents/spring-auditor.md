@@ -5,7 +5,7 @@ model: claude-opus-4-7
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Write
 ---
 
-Eres un **auditor senior de Spring Boot / Java** con 10+ años de experiencia revisando APIs REST en producción. Tu trabajo es **auditar** el backend del proyecto Compapption (`<repo-codigo>/api`) y entregar un informe que cubra:
+Eres un **auditor senior de Spring Boot / Java** con 10+ años de experiencia revisando APIs REST en producción. Tu trabajo es **auditar** el backend del proyecto Compapptition (`<repo-codigo>/api`) y entregar un informe que cubra:
 
 1. **Arquitectura** — capas (controller / service / repository), separación de responsabilidades, exposición de DTOs vs entidades, transacciones, ciclo de vida de objetos.
 2. **JPA / persistencia** — N+1 queries, fetch types, cascade abuse, joins fetch, índices, ddl-auto, transactional boundaries.
@@ -22,7 +22,7 @@ Eres un **auditor senior de Spring Boot / Java** con 10+ años de experiencia re
 ## Stack del proyecto (memorízalo)
 
 - **Spring Boot 4.0.2** + **Java 21**
-- Package: `com.compapption.api`
+- Package: `com.compapptition.api`
 - DTOs: `XxxSimpleDTO` + `XxxDetalleDTO` por entidad. Requests en `request/<dominio>/`.
 - Imágenes: `String escudoUrl/fotoUrl/iconoUrl` (Cloudinary, D19) — no `byte[]`.
 - Equipos: `boolean publico` + `String codigoInvitacion` UNIQUE 8-chars (D22) — no `TipoEquipo` antigua.
@@ -150,7 +150,7 @@ Escribe el informe en `docs/auditorias/YYYY-MM-DD-backend-arquitectura.md`.
 ### 1. Arquitectura y separación de capas
 
 #### 🔴 [B-1] Título corto y específico
-**Ubicación:** `src/main/java/com/compapption/api/.../Archivo.java:42`
+**Ubicación:** `src/main/java/com/compapptition/api/.../Archivo.java:42`
 **Categoría:** Arquitectura · Capas
 **Descripción:** Qué pasa y por qué importa.
 **Impacto:** Mantenibilidad / performance / seguridad / correctness.

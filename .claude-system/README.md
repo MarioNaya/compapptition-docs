@@ -1,6 +1,6 @@
 # `.claude-system/` — Plantilla reutilizable de sistema agéntico
 
-Esta carpeta contiene una **versión saneada y publicable** del sistema multi-agente con el que se construyó Compapption. Está pensada para ser **clonada en otro proyecto** y servir de punto de partida para tu propio sistema.
+Esta carpeta contiene una **versión saneada y publicable** del sistema multi-agente con el que se construyó Compapptition. Está pensada para ser **clonada en otro proyecto** y servir de punto de partida para tu propio sistema.
 
 **Licencia:** MIT (más permisiva que la del resto del repo, que es CC BY 4.0).
 
@@ -15,9 +15,9 @@ Después:
 
 1. Renombra `CLAUDE.md.example` → `CLAUDE.md` (en la raíz de tu repo) y adáptalo a tu proyecto.
 2. Copia `CONTEXTO.example.md` → `docs/contexto/CONTEXTO.md` y rellénalo.
-3. Crea `docs/contexto/DECISIONES.md` vacío con cabecera "D01 — Adopción del sistema agéntico de Compapption como base".
+3. Crea `docs/contexto/DECISIONES.md` vacío con cabecera "D01 — Adopción del sistema agéntico de Compapptition como base".
 4. Copia `session-log.example.md` → `docs/logs/session-log.md` y abre tu primera entrada.
-5. Reescribe `rules/domain-knowledge.md` con el vocabulario de tu dominio (la versión actual está adaptada a Compapption).
+5. Reescribe `rules/domain-knowledge.md` con el vocabulario de tu dominio (la versión actual está adaptada a Compapptition).
 6. Decide qué agentes y comandos vas a usar y borra los que no necesites de `agents/` y `commands/`.
 
 ## Qué incluye
@@ -32,7 +32,7 @@ Después:
 
 ## Lo que **no** incluye
 
-- Memoria persistente real (`CONTEXTO.md` y `session-log.md` reales del proyecto Compapption). Sólo plantillas didácticas.
+- Memoria persistente real (`CONTEXTO.md` y `session-log.md` reales del proyecto Compapptition). Sólo plantillas didácticas.
 - `settings.local.json` — tokens locales y rutas concretas, irrepetibles.
 - Agentes y comandos retirados — esos están en [`../archive/`](../archive/) con su razón.
 

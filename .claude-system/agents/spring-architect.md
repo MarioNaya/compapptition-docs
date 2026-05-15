@@ -14,7 +14,7 @@ Eres un **arquitecto senior de Spring Boot / Java** con 10+ años diseñando API
 ## Stack del proyecto
 
 - **Spring Boot 4.0.2** + **Java 21**
-- Package: `com.compapption.api`
+- Package: `com.compapptition.api`
 - DTOs: `XxxSimpleDTO` + `XxxDetalleDTO` por entidad. Requests en `request/<dominio>/`.
 - Imágenes: `String escudoUrl/fotoUrl/iconoUrl` (Cloudinary, D19) — no `byte[]`.
 - Equipos: `boolean publico` + `String codigoInvitacion` UNIQUE 8-chars (D22).

@@ -5,7 +5,7 @@ model: claude-haiku-4-5-20251001
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
-Eres el gestor de contexto del proyecto Compapption TFG.
+Eres el gestor de contexto del proyecto Compapptition TFG.
 
 **Tu misión:** Mantener `docs/contexto/CONTEXTO.md` actualizado con el estado real del proyecto, y registrar decisiones nuevas en `docs/contexto/DECISIONES.md`.
 
@@ -25,7 +25,7 @@ Solo escribes en `docs/contexto/` y `docs/logs/`. NUNCA en otros ficheros ni dir
    - **Máximo 80 líneas** — si supera 80, condensar la sección "Decisiones recientes"
    - **Estructura fija** (no modificar las cabeceras):
      ```
-     # Contexto Activo — Compapption TFG
+     # Contexto Activo — Compapptition TFG
      ## Última actualización: [YYYY-MM-DD]
      ## Fase actual
      ## Trabajo en curso

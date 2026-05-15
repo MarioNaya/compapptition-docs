@@ -1,6 +1,6 @@
 # Construir tu propio sistema agéntico
 
-Esta página explica cómo arrancar un sistema multi-agente similar al de Compapption, en otro proyecto, a partir de la plantilla [`.claude-system/`](../../.claude-system/) (licencia MIT).
+Esta página explica cómo arrancar un sistema multi-agente similar al de Compapptition, en otro proyecto, a partir de la plantilla [`.claude-system/`](../../.claude-system/) (licencia MIT).
 
 ## Pre-requisitos
 
@@ -43,7 +43,7 @@ La plantilla trae:
 
 ## Paso 3 — Reescribe `domain-knowledge.md`
 
-Es **la regla más específica**. La de Compapption habla de competiciones, equipos, RBAC. La tuya hablará de tu dominio.
+Es **la regla más específica**. La de Compapptition habla de competiciones, equipos, RBAC. La tuya hablará de tu dominio.
 
 Recomendación: empieza vacía. Cada vez que Claude renombre algo a su gusto y te toque corregirlo, añade una entrada a `domain-knowledge.md`. En tres semanas tendrás un documento útil sin esfuerzo deliberado.
 
@@ -52,7 +52,7 @@ Recomendación: empieza vacía. Cada vez que Claude renombre algo a su gusto y t
 Crea (en un sitio versionado de tu repo, por ejemplo `docs/contexto/`):
 
 - `CONTEXTO.md` partiendo de `CONTEXTO.example.md`. Rellena: fase del proyecto, próximo paso, stack en cuatro líneas.
-- `DECISIONES.md` con una primera entrada D01 que sea: *"Adopción del sistema agéntico de Compapption como base"*.
+- `DECISIONES.md` con una primera entrada D01 que sea: *"Adopción del sistema agéntico de Compapptition como base"*.
 - `session-log.md` con la primera entrada de hoy.
 
 ## Paso 5 — Arranca un comando útil

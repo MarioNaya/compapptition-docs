@@ -58,7 +58,7 @@ Solo se listan los IDs con cambio o relevantes para el sprint. Resto se consider
 | S-19 | 🟡 | ABIERTO | ABIERTO | ABIERTO | Sprint 4. |
 | **S-20** | 🟡 | ABIERTO | ABIERTO | **CERRADO** ✅ | `AuthController.addRefreshTokenCookie:163-171` con `ResponseCookie.from(...).httpOnly(true).secure(true).sameSite("Strict").path("/auth/refresh")`. Curl confirma headers exactos. Cookie de logout también idéntica (l. 174-183). |
 | S-21 | 🟡 | ABIERTO | ABIERTO | ABIERTO | `hs_err_pid*.log` en disco. Sprint 2. |
-| **S-22** | 🟡 | ABIERTO | ABIERTO | **MITIGADO PARCIAL** 🟡→🔵 | Estructura cerrada: `CorsConfig` y `SecurityConfig` leen `app.cors.allowed-origins` (CSV) vía `@Value` con default `http://localhost:4200`. `application.properties:51` define `app.cors.allowed-origins=http://localhost:*,${app.frontend-url}`. Curl rechaza orígenes ajenos. **Pendiente Sprint 2:** crear `application-prod.properties` con `app.cors.allowed-origins=https://compapption.com` (sin localhost). Hasta que exista, en prod activarías el perfil prod y tendrías una propiedad nula → CORS abierto a nada. Es decir: **ya no hay regresión bloqueante**, pero el sprint no ha completado el ítem porque eso vive en Sprint 2. |
+| **S-22** | 🟡 | ABIERTO | ABIERTO | **MITIGADO PARCIAL** 🟡→🔵 | Estructura cerrada: `CorsConfig` y `SecurityConfig` leen `app.cors.allowed-origins` (CSV) vía `@Value` con default `http://localhost:4200`. `application.properties:51` define `app.cors.allowed-origins=http://localhost:*,${app.frontend-url}`. Curl rechaza orígenes ajenos. **Pendiente Sprint 2:** crear `application-prod.properties` con `app.cors.allowed-origins=https://compapptition.com` (sin localhost). Hasta que exista, en prod activarías el perfil prod y tendrías una propiedad nula → CORS abierto a nada. Es decir: **ya no hay regresión bloqueante**, pero el sprint no ha completado el ítem porque eso vive en Sprint 2. |
 | S-23 | 🟡 | ABIERTO | ABIERTO | ABIERTO | Sprint 4. |
 | S-24 | 🟡 | ABIERTO | ABIERTO | ABIERTO | Sprint 4. |
 | S-25 | 🔵 | ABIERTO | ABIERTO | ABIERTO | Sprint 4. |
@@ -233,9 +233,9 @@ rg "app.cors.allowed-origins" <repo-codigo>/api
    - **S-31** (CompeticionService.obtenerInscritosDetalle leakea `codigoInvitacion`).
    El informe post-S0 los marcaba como hotfixes obligatorios antes de cerrar Sprint 0. **No se han verificado en esta re-auditoría.** Si no se aplicaron antes de Sprint 1, siguen abiertos. Ejecutar:
    ```bash
-   rg "obtenerPorEntidad" <repo-codigo>/api/src/main/java/com/compapption/api/controller/LogController.java -B2
+   rg "obtenerPorEntidad" <repo-codigo>/api/src/main/java/com/compapptition/api/controller/LogController.java -B2
    # Esperado: @PreAuthorize("hasRole('ADMIN_SISTEMA')")
-   rg "obtenerInscritosDetalle" <repo-codigo>/api/src/main/java/com/compapption/api/service/CompeticionService.java -A5
+   rg "obtenerInscritosDetalle" <repo-codigo>/api/src/main/java/com/compapptition/api/service/CompeticionService.java -A5
    # Esperado: filtro codigoInvitacion = null si !puedeGestionarPlantilla
    ```
    Si el sprint 1 los arrastró, no es regresión, es deuda heredada. Pero son los siguientes en la cola.
@@ -252,9 +252,9 @@ Basadas en el plan original y el estado actual:
    - `spring.jpa.hibernate.ddl-auto=validate` (S-9; nunca `update` en prod).
    - `spring.jpa.show-sql=false` (S-9).
    - `spring.jpa.properties.hibernate.format_sql=false`.
-   - `logging.level.com.compapption.api=INFO` (S-30).
+   - `logging.level.com.compapptition.api=INFO` (S-30).
    - `logging.level.org.springframework.security=WARN` (S-30).
-   - `app.cors.allowed-origins=https://compapption.com` (S-22; sin `localhost`).
+   - `app.cors.allowed-origins=https://compapptition.com` (S-22; sin `localhost`).
    - Confirmar arranque con `--spring.profiles.active=prod` antes de exponer.
 
 2. **T2.2 — Rotar `JWT_SECRET` y DB password.** El `.env` actual contiene `JWT_SECRET=<JWT_SECRET_REDACTED>` y `DB_PASS=<DB_PASS_REDACTED>` (ver D31, valores reales redactados). La rotación efectiva se ejecuta en el momento del despliegue beta 0.0.1 para no invalidar las sesiones de pruebas internas en curso. Comando preparado:
@@ -265,7 +265,7 @@ Basadas en el plan original y el estado actual:
    ```
 
 3. **T2.3 — Mover secrets fuera del filesystem del repo.** Aunque `.env` está en `.gitignore`, sigue al lado del código. Opciones:
-   - `~/.compapption/api.env` y `spring.config.import=optional:file:${user.home}/.compapption/api.env[.properties]`.
+   - `~/.compapptition/api.env` y `spring.config.import=optional:file:${user.home}/.compapptition/api.env[.properties]`.
    - Variables de entorno del PaaS (Render, Railway, hosting compartido VPS systemd unit).
 
 4. **T2.4 — Limpiar `hs_err_pid*.log` y `replay_pid*.log` del repo (S-21).** Bajo impacto pero contienen stack traces internos.

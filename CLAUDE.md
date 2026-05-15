@@ -2,12 +2,12 @@
 
 > **El mapa del sistema agéntico vive en [`AGENTS.md`](AGENTS.md)** (raíz). Léelo primero si llegas como orquestador. Este fichero contiene **las reglas específicas de este repo de docs** (qué editar, qué no), no el catálogo de agentes.
 
-Documentación oficial pública de Compapption v0.0.1. Repo de **sólo documentación**: aquí no hay código fuente de aplicación.
+Documentación oficial pública de Compapptition v0.0.1. Repo de **sólo documentación**: aquí no hay código fuente de aplicación.
 
 ## Qué es y qué no es este repo
 
 - **Sí es:** memoria académica del TFG, manual técnico, decisiones, auditorías, descripción del sistema agéntico con el que se construyó la app, plantilla reutilizable del sistema (`.claude-system/`).
-- **No es:** repositorio de código de Compapption. El código vive en `compapptition/api` y `compapptition/front-web`.
+- **No es:** repositorio de código de Compapptition. El código vive en `compapptition/api` y `compapptition/front-web`.
 
 ## Trabajos posibles aquí
 
@@ -35,7 +35,7 @@ Para llevar la documentación a la siguiente release (`v0.0.2`, etc.), seguir [`
 
 ## Memoria persistente del TFG
 
-Este repo **no incluye** la memoria persistente real del proyecto Compapption (`CONTEXTO.md` ni `session-log.md` íntegros). Esos viven en el repo de trabajo del autor. Lo que se publica aquí son:
+Este repo **no incluye** la memoria persistente real del proyecto Compapptition (`CONTEXTO.md` ni `session-log.md` íntegros). Esos viven en el repo de trabajo del autor. Lo que se publica aquí son:
 
 - Plantillas didácticas en `.claude-system/CONTEXTO.example.md` y `.claude-system/session-log.example.md`.
 - Extracto curado y saneado de 5–8 sesiones representativas en `docs/10-memoria/anexos/extractos-session-log.md`.

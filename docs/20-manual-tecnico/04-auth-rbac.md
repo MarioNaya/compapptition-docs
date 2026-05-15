@@ -2,7 +2,7 @@
 
 ## Visión general
 
-Compapption usa **JWT corto** para acceso y **refresh token largo** en cookie HttpOnly. La autorización se evalúa en **dos niveles**: filtros de seguridad de Spring (autenticación, validación del token) y `@PreAuthorize` por endpoint con un servicio dinámico de RBAC (`RbacService`) que verifica el rol contra la competición concreta.
+Compapptition usa **JWT corto** para acceso y **refresh token largo** en cookie HttpOnly. La autorización se evalúa en **dos niveles**: filtros de seguridad de Spring (autenticación, validación del token) y `@PreAuthorize` por endpoint con un servicio dinámico de RBAC (`RbacService`) que verifica el rol contra la competición concreta.
 
 ## Flujo de autenticación
 

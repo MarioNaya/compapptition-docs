@@ -1,4 +1,4 @@
-# AGENTS.md — Sistema multi-agente de Compapption
+# AGENTS.md — Sistema multi-agente de Compapptition
 
 > **Punto de entrada** del orquestador y de cualquier agente coding que cargue este repo. Mantén este fichero **breve** (≤ 120 líneas). El detalle profundo vive en [`docs/40-sistema-agentico/`](docs/40-sistema-agentico/).
 
@@ -112,7 +112,7 @@ Estos pilares no son una capa nueva — son **una lectura del sistema** que ya e
 ## Reglas globales
 
 - [`.claude-system/rules/golden-rule.md`](.claude-system/rules/golden-rule.md) — dónde se escribe código vs docs.
-- [`.claude-system/rules/domain-knowledge.md`](.claude-system/rules/domain-knowledge.md) — vocabulario y enums de Compapption.
+- [`.claude-system/rules/domain-knowledge.md`](.claude-system/rules/domain-knowledge.md) — vocabulario y enums de Compapptition.
 - [`.claude-system/rules/uiux-criteria.md`](.claude-system/rules/uiux-criteria.md) — criterios visuales y de UX.
 
 ## Más detalle

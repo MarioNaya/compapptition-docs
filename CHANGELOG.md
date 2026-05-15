@@ -1,17 +1,17 @@
-# CHANGELOG — Compapption Docs
+# CHANGELOG — Compapptition Docs
 
 Registro de cambios del repositorio de documentación. Las versiones siguen al producto: `v0.0.1` documenta la beta inicial, `v0.0.2` documentará la siguiente, etc.
 
 ## v0.0.1 — 2026-05 (release inicial)
 
-Primera publicación. La documentación cubre la beta privada de Compapption.
+Primera publicación. La documentación cubre la beta privada de Compapptition.
 
 ### Añadido
 
 - `README.md` con introducción de 5 minutos y mapa de navegación.
 - `STATUS.md` con cifras volátiles (versión, tests, cobertura, inventario) — único punto donde se citan números.
 - `MAINTENANCE.md` con el procedimiento para regenerar el repo en futuras releases.
-- `docs/00-overview/` — qué es Compapption, arquitectura panorámica y stack.
+- `docs/00-overview/` — qué es Compapptition, arquitectura panorámica y stack.
 - `docs/10-memoria/memoria-tfg.md` — memoria académica completa, con tres anexos (decisiones representativas, sesiones de trabajo curadas, resumen de auditorías).
 - `docs/20-manual-tecnico/` — manual técnico troceado en 9 ficheros (arquitectura, stack, modelo, auth/RBAC, defensa en profundidad, endpoints, pruebas, despliegue, anexos).
 - `docs/30-manual-usuario/` — puntero al manual público servido junto a la app.

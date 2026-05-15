@@ -10,7 +10,7 @@ Capas concéntricas: una sola defensa fallando no compromete el sistema. Por ord
 ## 2. CORS
 
 - En `dev`: `localhost:4200` permitido.
-- En `prod`: solo el dominio público de Compapption. **Fail-fast**: si la propiedad `cors.allowed-origins` está vacía o ausente, la aplicación no arranca.
+- En `prod`: solo el dominio público de Compapptition. **Fail-fast**: si la propiedad `cors.allowed-origins` está vacía o ausente, la aplicación no arranca.
 - Sin `*`. Sin reflexión del `Origin` solicitado.
 
 ## 3. Headers de seguridad

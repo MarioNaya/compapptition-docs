@@ -1,6 +1,6 @@
 # Evolución del *golden-rule*
 
-> Histórico de cómo cambió la regla operativa principal del sistema agéntico durante el desarrollo de Compapption. Tres versiones, en orden cronológico.
+> Histórico de cómo cambió la regla operativa principal del sistema agéntico durante el desarrollo de Compapptition. Tres versiones, en orden cronológico.
 
 ## Por qué este documento existe
 

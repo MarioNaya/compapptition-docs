@@ -108,12 +108,12 @@ Cualquier autenticado puede listar los equipos inscritos en cualquier competici�
 ```bash
 # 1. Encontrar competiciones públicas (anónimo o registro libre)
 curl -H "Authorization: Bearer <jwt-cualquier-user>" \
-     "https://api.compapption.com/competiciones/publicas/simple?page=0&size=50" | jq '.content[].id'
+     "https://api.compapptition.com/competiciones/publicas/simple?page=0&size=50" | jq '.content[].id'
 
 # 2. Para cada competición, listar equipos en formato detalle
 for cid in $(seq 1 100); do
   curl -s -H "Authorization: Bearer <jwt>" \
-       "https://api.compapption.com/competiciones/$cid/equipos/detalle" \
+       "https://api.compapptition.com/competiciones/$cid/equipos/detalle" \
     | jq -r '.[] | select(.publico==false) | "\(.id)\t\(.nombre)\t\(.codigoInvitacion)"'
 done
 # Output: lista de (id_equipo, nombre, codigoInvitacion) para todos los equipos privados
@@ -193,7 +193,7 @@ entonces:
 curl -X PUT -H "Authorization: Bearer <jwt-manager>" \
      -H "Content-Type: application/json" \
      -d '{"usuarioId": <id-atacante>}' \
-     https://api.compapption.com/jugadores/<id-jugador-messi>
+     https://api.compapptition.com/jugadores/<id-jugador-messi>
 # Atacante sale como "Lionel Messi" en clasificaciones y estadísticas.
 ```
 
@@ -232,7 +232,7 @@ El plan operativo dice literal en T0.2: *"`@PreAuthorize` masivo. Endpoints: …
 **Vector de ataque (idéntico al original):**
 ```bash
 curl -H "Authorization: Bearer <jwt-cualquier-user>" \
-     https://api.compapption.com/logs/entidad/Usuario/1
+     https://api.compapptition.com/logs/entidad/Usuario/1
 # → histórico completo de modificaciones del usuario id=1 con userId, IP, fechas.
 ```
 
@@ -409,12 +409,12 @@ Para reproducir esta auditoría en futuras iteraciones:
 ```bash
 # 1. Detectar @RequestParam usuarioId/solicitanteId que NO sean target legítimo:
 rg "@RequestParam.*\b(usuarioId|solicitanteId)\b" \
-   "<repo-codigo>/api/src/main/java/com/compapption/api/controller"
+   "<repo-codigo>/api/src/main/java/com/compapptition/api/controller"
 # Esperado actual: 1 línea (EquipoController:325 asignarManager — legítimo).
 
 # 2. Endpoints sin @PreAuthorize que sean POST/PUT/DELETE/PATCH:
 rg -B2 "^\s*@(Post|Put|Delete|Patch)Mapping" \
-   "<repo-codigo>/api/src/main/java/com/compapption/api/controller" \
+   "<repo-codigo>/api/src/main/java/com/compapptition/api/controller" \
    | rg -v "@PreAuthorize"
 
 # 3. Verificar frontend libre de query trust:
@@ -424,7 +424,7 @@ rg "\?usuarioId=|\?solicitanteId=|\?id=[0-9]" \
 
 # 4. Verificar enmascaramiento codigo en TODAS las vías que devuelven EquipoDetalleDTO:
 rg -B5 "ResponseEntity<.*EquipoDetalleDTO" \
-   "<repo-codigo>/api/src/main/java/com/compapption/api/controller"
+   "<repo-codigo>/api/src/main/java/com/compapptition/api/controller"
 # Manual: cada uno debe devolver codigoInvitacion enmascarado o estar protegido por RBAC.
 ```
 

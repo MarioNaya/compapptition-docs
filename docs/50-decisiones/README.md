@@ -1,6 +1,6 @@
 # 50 — Decisiones
 
-Las decisiones que dieron forma a Compapption. Cuatro vistas:
+Las decisiones que dieron forma a Compapptition. Cuatro vistas:
 
 | Fichero | Foco | Cuándo leerlo |
 |---|---|---|

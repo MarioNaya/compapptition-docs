@@ -79,7 +79,7 @@ Sprint 4 endurece la **superficie de auth y la superficie de upload** que eran l
 ### S-36 🔵 Defensa en profundidad — `X-Forwarded-For` spoofeable: rate-limit eludible cuando la app NO está detrás de un proxy controlado
 
 **Categoría:** OWASP API4 (Unrestricted Resource Consumption) · operacional
-**Ubicación:** `src/main/java/com/compapption/api/config/RateLimitFilter.java:108-115`
+**Ubicación:** `src/main/java/com/compapptition/api/config/RateLimitFilter.java:108-115`
 
 **Descripción:**
 `RateLimitFilter.resolveClientId(req)` usa `X-Forwarded-For` si está presente y cae a `getRemoteAddr()` si no. La política está pensada para hosting compartido (que actúa como reverse proxy y reescribe la cabecera). Esto es correcto **solo si** la app no es accesible directamente sin pasar por el proxy.
@@ -135,7 +135,7 @@ private String resolveClientId(HttpServletRequest req) {
 ### S-37 🔵 Defensa en profundidad — `AuthService.registro` revela existencia de username/email vía mensajes distintos
 
 **Categoría:** OWASP API3 (BOPLA — information disclosure) · enumeración de cuentas
-**Ubicación:** `src/main/java/com/compapption/api/service/AuthService.java:66-71`
+**Ubicación:** `src/main/java/com/compapptition/api/service/AuthService.java:66-71`
 
 **Descripción:**
 Sprint 4 cierra S-19 (mensajes genéricos en login y recuperar). Pero `registro` sigue revelando si un username/email ya existe:
@@ -253,38 +253,38 @@ No es necesario. El backend NO espera el campo. Si el frontend añade `<input na
 
 ```bash
 # 1. RateLimitFilter existe y tiene Bucket4j
-ls api/src/main/java/com/compapption/api/config/RateLimitFilter.java
+ls api/src/main/java/com/compapptition/api/config/RateLimitFilter.java
 # RateLimitFilter.java   ✅
 grep "bucket4j-core" api/pom.xml
 # bucket4j-core (7.6.0)   ✅
 
 # 2. Usuario tiene intentosFallidos y bloqueadoHasta
-grep -A1 "intentos_fallidos\|bloqueado_hasta" api/src/main/java/com/compapption/api/entity/Usuario.java
+grep -A1 "intentos_fallidos\|bloqueado_hasta" api/src/main/java/com/compapptition/api/entity/Usuario.java
 # private int intentosFallidos = 0;   ✅
 # private LocalDateTime bloqueadoHasta;   ✅
 
 # 3. Password complexity en los 3 puntos
-grep -l "(?=.*[A-Z])(?=.*\\\\d)" api/src/main/java/com/compapption/api/dto/auth/RegistroRequest.java
-grep -l "(?=.*[A-Z])(?=.*\\\\d)" api/src/main/java/com/compapption/api/dto/auth/ResetPasswordRequest.java
-grep -l "(?=.*[A-Z])(?=.*\\\\d)" api/src/main/java/com/compapption/api/controller/UsuarioController.java
+grep -l "(?=.*[A-Z])(?=.*\\\\d)" api/src/main/java/com/compapptition/api/dto/auth/RegistroRequest.java
+grep -l "(?=.*[A-Z])(?=.*\\\\d)" api/src/main/java/com/compapptition/api/dto/auth/ResetPasswordRequest.java
+grep -l "(?=.*[A-Z])(?=.*\\\\d)" api/src/main/java/com/compapptition/api/controller/UsuarioController.java
 # 3/3 ✅
 
 # 4. Mensajes login genéricos (Credenciales inválidas)
-grep -c "\"Credenciales inválidas\"" api/src/main/java/com/compapption/api/service/AuthService.java
+grep -c "\"Credenciales inválidas\"" api/src/main/java/com/compapptition/api/service/AuthService.java
 # 4 (4 caminos colapsan al mismo mensaje)   ✅
 
 # 5. ImagenController magic bytes
-grep -c "esFormatoImagenPermitido\|MAX_FILE_SIZE_BYTES" api/src/main/java/com/compapption/api/controller/ImagenController.java
+grep -c "esFormatoImagenPermitido\|MAX_FILE_SIZE_BYTES" api/src/main/java/com/compapptition/api/controller/ImagenController.java
 # 4 ✅
 
 # 6. SecurityConfig headers
 grep -E "frameOptions|httpStrictTransportSecurity|XContentTypeOptions|referrerPolicy|contentSecurityPolicy" \
-  api/src/main/java/com/compapption/api/config/SecurityConfig.java | wc -l
+  api/src/main/java/com/compapptition/api/config/SecurityConfig.java | wc -l
 # 5 ✅
 
 # 7. JwtAuthenticatorFilter catches específicos
 grep -E "ExpiredJwtException|SignatureException|MalformedJwtException|JwtException|IllegalArgumentException" \
-  api/src/main/java/com/compapption/api/config/JwtAuthenticatorFilter.java | wc -l
+  api/src/main/java/com/compapptition/api/config/JwtAuthenticatorFilter.java | wc -l
 # 5+ ✅
 
 # 8. Tests verdes

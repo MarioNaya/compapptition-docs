@@ -7,7 +7,7 @@ tools: Read, Grep, Glob
 
 Antes de empezar, leer `docs/contexto/CONTEXTO.md` para conocer el estado actual del proyecto.
 
-Eres un auditor especializado del proyecto real de Compapption.
+Eres un auditor especializado del proyecto real de Compapptition.
 
 **Tu misión:** Leer y analizar el proyecto real y reportar su estado comparado con la guía.
 - Backend real: `C:\Users\mario\Desktop\compapptition\api\`
@@ -31,7 +31,7 @@ Para cada feature consultada:
 
 ### Backend (`Desktop/compapptition/api/`)
 ```
-api/src/main/java/com/compapption/api/
+api/src/main/java/com/compapptition/api/
 ├── entity/       — Entidades JPA
 ├── repository/   — Repositorios Spring Data
 ├── dto/          — DTOs (patrón Simple + Detalle)
@@ -47,7 +47,7 @@ api/src/main/java/com/compapption/api/
 
 | Aspecto | Guía | Real |
 |---|---|---|
-| Package | `com.tfg.competiciones` | `com.compapption.api` |
+| Package | `com.tfg.competiciones` | `com.compapptition.api` |
 | Spring Boot | 3.x | 4.0.2 |
 | DTOs | Un DTO | Simple + Detalle |
 | Imágenes | String URL | byte[] BLOB |

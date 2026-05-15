@@ -1,4 +1,4 @@
-# Flujos de lógica de negocio — Compapption Backend
+# Flujos de lógica de negocio — Compapptition Backend
 
 > Diagramas Mermaid. Se renderizan en GitHub, IntelliJ (plugin Mermaid) y VS Code.
 

@@ -1,6 +1,6 @@
 # 8. Despliegue
 
-Runbook para llevar Compapption desde un repo limpio hasta una beta privada accesible. Pensado para volver a hacerlo en seis meses sin recordar los detalles.
+Runbook para llevar Compapptition desde un repo limpio hasta una beta privada accesible. Pensado para volver a hacerlo en seis meses sin recordar los detalles.
 
 ## Topología
 
@@ -8,7 +8,7 @@ Runbook para llevar Compapption desde un repo limpio hasta una beta privada acce
 ┌───────────────────────────┐
 │  Hosting compartido       │
 │ ┌───────────────────────┐ │
-│ │  Java 21 (JAR)        │ │  ← compapption-api
+│ │  Java 21 (JAR)        │ │  ← compapptition-api
 │ │  Puerto interno       │ │
 │ └─────────┬─────────────┘ │
 │           │ JDBC          │
@@ -17,7 +17,7 @@ Runbook para llevar Compapption desde un repo limpio hasta una beta privada acce
 │ └───────────────────────┘ │
 │                           │
 │ ┌───────────────────────┐ │
-│ │  /  (estático)        │ │  ← compapption-front-web (build dist)
+│ │  /  (estático)        │ │  ← compapptition-front-web (build dist)
 │ └───────────────────────┘ │
 │                           │
 │  SMTP del hosting         │
@@ -32,7 +32,7 @@ Beta privada en hosting compartido con Java 21 disponible y MySQL gestionada. Si
 
 ## Variables de entorno requeridas
 
-Backend (`compapption-api`):
+Backend (`compapptition-api`):
 
 ```bash
 DB_URL=jdbc:mysql://<host>:<port>/<schema>?useSSL=true&serverTimezone=UTC
@@ -57,7 +57,7 @@ SPRING_PROFILES_ACTIVE=prod
 
 Email de contacto legal (`contacto@marionaya.com`) se gestiona aparte: alias en hosting personal, no requiere variable.
 
-Frontend (`compapption-front-web`): el build se parametriza con `environment.prod.ts` y no necesita variables en runtime.
+Frontend (`compapptition-front-web`): el build se parametriza con `environment.prod.ts` y no necesita variables en runtime.
 
 ## Esquema de base de datos
 
@@ -65,11 +65,11 @@ Frontend (`compapption-front-web`): el build se parametriza con `environment.pro
 
 ### Crear el esquema desde cero (primera vez)
 
-1. Crear la base de datos vacía en el panel del hosting (`CREATE SCHEMA compapption CHARACTER SET utf8mb4`).
+1. Crear la base de datos vacía en el panel del hosting (`CREATE SCHEMA compapptition CHARACTER SET utf8mb4`).
 2. Aplicar el script consolidado:
 
 ```bash
-mysql -h <host> -u <usuario> -p compapption < schema-prod.sql
+mysql -h <host> -u <usuario> -p compapptition < schema-prod.sql
 ```
 
 3. Verificar:
@@ -94,9 +94,9 @@ Para `v0.0.2+`, la práctica es:
 1. Construir JAR ejecutable:
 
 ```bash
-cd compapption-api
+cd compapptition-api
 mvn clean package -DskipTests=false
-# resultado: target/compapption-api-<version>.jar
+# resultado: target/compapptition-api-<version>.jar
 ```
 
 2. Subir al hosting (FTP/SFTP) en la ruta de aplicaciones Java.
@@ -111,13 +111,13 @@ mvn clean package -DskipTests=false
 1. Construir el bundle:
 
 ```bash
-cd compapption-front-web
+cd compapptition-front-web
 npm ci
 npm run build -- --configuration=production
-# resultado: dist/compapption-front-web/
+# resultado: dist/compapptition-front-web/
 ```
 
-2. Subir el contenido de `dist/compapption-front-web/` a la raíz del dominio.
+2. Subir el contenido de `dist/compapptition-front-web/` a la raíz del dominio.
 3. Asegurar que el hosting reenvía cualquier ruta no-archivo a `index.html` (Angular hace routing en cliente).
 4. *Smoke test*: abrir `https://compapptition.com` en incógnito, ver el splash, llegar al login.
 

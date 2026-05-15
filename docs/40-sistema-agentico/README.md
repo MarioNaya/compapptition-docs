@@ -1,6 +1,6 @@
 # 40 — Sistema agéntico
 
-Compapption se construyó con **Claude Code** y un equipo de **subagentes especializados** definidos como artefactos versionados en el directorio `.claude/`. Esta sección explica qué hay en ese sistema, cómo funciona, cómo se hacen los handoffs entre agentes y cómo replicarlo en otro proyecto.
+Compapptition se construyó con **Claude Code** y un equipo de **subagentes especializados** definidos como artefactos versionados en el directorio `.claude/`. Esta sección explica qué hay en ese sistema, cómo funciona, cómo se hacen los handoffs entre agentes y cómo replicarlo en otro proyecto.
 
 | Fichero | Sobre qué |
 |---|---|

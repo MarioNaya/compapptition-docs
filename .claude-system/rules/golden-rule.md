@@ -1,6 +1,6 @@
 # Golden rule — Repositorio único de trabajo
 
-> **Regla operativa principal del sistema agéntico**. Define dónde se escribe cada tipo de cosa. Versión vigente desde D20 (24 abril 2026) en el proyecto Compapption.
+> **Regla operativa principal del sistema agéntico**. Define dónde se escribe cada tipo de cosa. Versión vigente desde D20 (24 abril 2026) en el proyecto Compapptition.
 >
 > **Histórico:** Esta regla ha tenido tres versiones (origen → relajación → actual). El recorrido completo está documentado en [`archive/golden-rule-evolucion.md`](../../archive/golden-rule-evolucion.md).
 

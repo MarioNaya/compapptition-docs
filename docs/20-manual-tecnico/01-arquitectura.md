@@ -2,7 +2,7 @@
 
 ## Estilo arquitectónico
 
-Compapption es un **monolito modular** servido como dos procesos: backend Spring Boot (REST + SSE) y frontend Angular (SPA estática). La elección consciente es:
+Compapptition es un **monolito modular** servido como dos procesos: backend Spring Boot (REST + SSE) y frontend Angular (SPA estática). La elección consciente es:
 
 - **Monolito** porque el dominio cabe holgadamente en un proceso, las transacciones cruzan agregados con frecuencia (inscribir un equipo toca usuario, equipo, jugador, invitación, notificación) y partir antes de tiempo añadiría latencia y complejidad sin ganancia.
 - **Modular** porque el código del backend está separado por *feature folders* y cada feature tiene su trío `controller / service / repository` aislado de los demás. La cohesión es alta dentro de un módulo y la mayoría de los servicios sólo dependen vía `*Mapper` y `*Repository`.

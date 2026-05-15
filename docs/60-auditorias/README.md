@@ -1,6 +1,6 @@
 # 60 — Auditorías
 
-Trece informes de auditoría sobre Compapption v0.0.1, con saneamiento aplicado. Cuatro originales + cinco re-auditorías de seguridad post-sprint + dos re-auditorías de arquitectura post-sprint + un análisis de uso de endpoints.
+Trece informes de auditoría sobre Compapptition v0.0.1, con saneamiento aplicado. Cuatro originales + cinco re-auditorías de seguridad post-sprint + dos re-auditorías de arquitectura post-sprint + un análisis de uso de endpoints.
 
 ## Las cuatro originales (raíz de la carpeta)
 

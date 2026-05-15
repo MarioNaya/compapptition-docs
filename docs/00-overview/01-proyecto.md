@@ -1,8 +1,8 @@
-# 1. ¿Qué es Compapption?
+# 1. ¿Qué es Compapptition?
 
 ## En una frase
 
-**Compapption es una aplicación web para organizar competiciones deportivas amateur** — torneos relámpago, ligas locales o pachangas semanales — sustituyendo los grupos de WhatsApp y las hojas de cálculo por un único sitio donde se gestionan equipos, calendario, resultados, clasificaciones, mensajería entre miembros y soporte.
+**Compapptition es una aplicación web para organizar competiciones deportivas amateur** — torneos relámpago, ligas locales o pachangas semanales — sustituyendo los grupos de WhatsApp y las hojas de cálculo por un único sitio donde se gestionan equipos, calendario, resultados, clasificaciones, mensajería entre miembros y soporte.
 
 ## El problema que resuelve
 
@@ -14,7 +14,7 @@ Cualquiera que haya organizado una liga del barrio sabe la mecánica:
 - Otro hilo separado para arbitrajes, sanciones o cambios de fecha.
 - Y, al final, alguien que dedica más tiempo a coordinar que a jugar.
 
-Compapption une esas cuatro o cinco herramientas paralelas en un solo flujo, con roles claros (organizador, árbitro, manager de equipo, jugador) y notificaciones automáticas en cada paso del torneo.
+Compapptition une esas cuatro o cinco herramientas paralelas en un solo flujo, con roles claros (organizador, árbitro, manager de equipo, jugador) y notificaciones automáticas en cada paso del torneo.
 
 ## Funcionalidades de la versión 0.0.1
 

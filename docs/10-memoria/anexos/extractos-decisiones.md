@@ -106,6 +106,6 @@ De las 39 decisiones registradas (D01..D40 con un hueco intencional en D39), se 
 
 ## Cómo leer estos extractos
 
-Estas diez decisiones representan el **40 %** de las entradas registradas, pero cubren el **80 %** del aprendizaje metodológico del proyecto. Si tienes una hora para entender Compapption desde el ángulo de gobernanza, este es el orden de lectura recomendado.
+Estas diez decisiones representan el **40 %** de las entradas registradas, pero cubren el **80 %** del aprendizaje metodológico del proyecto. Si tienes una hora para entender Compapptition desde el ángulo de gobernanza, este es el orden de lectura recomendado.
 
 La lista completa con una línea por decisión está en [`docs/50-decisiones/decisiones.md`](../../50-decisiones/decisiones.md).

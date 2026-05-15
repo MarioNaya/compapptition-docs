@@ -11,9 +11,9 @@ El frontend está, en términos de **higiene de código**, sorprendentemente bie
 
 Pero hay tres fallos serios que no se ven en una pasada superficial:
 
-1. **El bundle de producción incluye source maps completos** (173 archivos `.map` en `dist/.../browser/`) que reconstruyen el TypeScript original con nombres de variables, comentarios y todo. El atacante descarga el dominio servido en `https://compapption.com/main.js.map` y obtiene el código fuente íntegro.
+1. **El bundle de producción incluye source maps completos** (173 archivos `.map` en `dist/.../browser/`) que reconstruyen el TypeScript original con nombres de variables, comentarios y todo. El atacante descarga el dominio servido en `https://compapptition.com/main.js.map` y obtiene el código fuente íntegro.
 2. **El JWT decodificado entero se serializa a `localStorage` bajo la clave `user`**, incluyendo `esAdminSistema` y el array `rolesCompeticion[]`. Cualquier XSS de un carácter exfiltra la matriz RBAC completa del usuario; cualquier extensión de navegador maliciosa lee el access + refresh + roles juntos.
-3. **Open redirect vía `?returnUrl=`** en `/auth/login`: `navigateByUrl(returnUrl)` sin validación. `https://compapption.com/auth/login?returnUrl=//evil.com/login.html` redirige al phishing tras autenticación.
+3. **Open redirect vía `?returnUrl=`** en `/auth/login`: `navigateByUrl(returnUrl)` sin validación. `https://compapptition.com/auth/login?returnUrl=//evil.com/login.html` redirige al phishing tras autenticación.
 
 El resto son hardenings que pueden esperar al próximo sprint pero deben quedarse documentados (sin CSP, sin referrer-policy, sin sync de logout entre tabs, no se resetean los signals de servicios `MensajeriaService`/`InvitacionService`/`NotificationService` al cerrar sesión).
 
@@ -74,9 +74,9 @@ El bloque `production` en `angular.json` solo configura `budgets` y `outputHashi
 **Vector de ataque:**
 ```bash
 # Cualquier atacante anónimo, sin autenticación:
-curl https://compapption.com/main.js.map > main.js.map
+curl https://compapptition.com/main.js.map > main.js.map
 # Reconstruye el TypeScript original con nombres de variables/comentarios:
-npx source-map-explorer https://compapption.com/main.js
+npx source-map-explorer https://compapptition.com/main.js
 # O directamente:
 DevTools > Sources > webpack:// > src/app/...
 # Y obtiene:
@@ -216,18 +216,18 @@ Sin validación. `navigateByUrl` interpreta cualquier string como ruta y, **si e
 **Vector de ataque:**
 ```
 URL maliciosa para enviar por email/WhatsApp:
-https://compapption.com/auth/login?returnUrl=//evil.com/compapption-login
+https://compapptition.com/auth/login?returnUrl=//evil.com/compapptition-login
 
 Flujo:
-1. Víctima ve la URL legítima (host compapption.com), confía y hace click.
+1. Víctima ve la URL legítima (host compapptition.com), confía y hace click.
 2. La página de login es la real — la víctima introduce sus credenciales.
-3. Tras el submit, navigateByUrl('//evil.com/compapption-login') redirige a:
-   https://evil.com/compapption-login
+3. Tras el submit, navigateByUrl('//evil.com/compapptition-login') redirige a:
+   https://evil.com/compapptition-login
    que es un phishing pixel-perfect que pide "confirma tu contraseña" o
    exfiltra el JWT que el ladrón ya tiene en localStorage del paso anterior.
 
 // En la consola del navegador la víctima vería:
-window.location.href // 'https://evil.com/compapption-login'
+window.location.href // 'https://evil.com/compapptition-login'
 ```
 
 Variantes que también funcionan con `navigateByUrl`:
@@ -578,11 +578,11 @@ Cuando un usuario hace click en un link externo desde la app, el navegador enví
 **Vector de ataque:**
 ```
 1. Usuario abre el email de reset-password:
-   https://compapption.com/auth/reset-password?token=abc123…
+   https://compapptition.com/auth/reset-password?token=abc123…
 2. La página tiene un link a la documentación o a un footer con redes sociales
    (futuro). Click externo →
 3. El servidor de redes sociales recibe en Referer:
-   https://compapption.com/auth/reset-password?token=abc123…
+   https://compapptition.com/auth/reset-password?token=abc123…
 4. El token reset queda en logs de un tercero. Si caduca a 24h y el atacante lo
    ve antes, secuestra la cuenta.
 ```
@@ -631,7 +631,7 @@ El token llega como query param `?token=`. Tras el reset:
 **Vector de ataque (device compartido):**
 1. Usuario hace reset password en cibercafé.
 2. Tras reset, token sigue válido en backend hasta caducidad / hasta uso (depende del backend; cruzar con S-26 que dice que login no rota refresh — probablemente reset-password sí invalida el token usado, pero conviene confirmar).
-3. Siguiente usuario navega al historial, encuentra `https://compapption.com/auth/reset-password?token=abc…` y, si el backend permite re-uso, secuestra cuenta.
+3. Siguiente usuario navega al historial, encuentra `https://compapptition.com/auth/reset-password?token=abc…` y, si el backend permite re-uso, secuestra cuenta.
 
 **Mitigación propuesta:**
 ```ts
@@ -659,7 +659,7 @@ También: backend debe garantizar que el token de reset es **single-use**.
 **Ubicación:** No existe — buscado y no encontrado.
 
 **Descripción:**
-Si el usuario tiene Compapption abierto en dos pestañas y cierra sesión en la pestaña A:
+Si el usuario tiene Compapptition abierto en dos pestañas y cierra sesión en la pestaña A:
 - localStorage.access_token / refresh_token / user se eliminan.
 - La pestaña A redirige a /auth/login.
 - **La pestaña B** no recibe ningún aviso. Mantiene `currentUserSignal` cargado, sigue haciendo polling de mensajes con un token recién invalidado en backend (cuando el backend lo invalide; el front no lo sabe), y el usuario ve datos como si tuviera sesión.
@@ -713,7 +713,7 @@ No hay `<meta http-equiv="Content-Security-Policy">` ni el backend (cruzado con 
                style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
                font-src 'self' https://fonts.gstatic.com;
                img-src 'self' data: blob: https://res.cloudinary.com;
-               connect-src 'self' https://api.compapption.com;
+               connect-src 'self' https://api.compapptition.com;
                frame-ancestors 'none';
                base-uri 'self';
                form-action 'self';">
@@ -736,7 +736,7 @@ El backend no rate-limita estos endpoints (S-11). El cliente tampoco hace CAPTCH
 ```bash
 # Brute force credenciales con un script:
 for pwd in $(cat top1000.txt); do
-  curl -X POST https://api.compapption.com/auth/login \
+  curl -X POST https://api.compapptition.com/auth/login \
        -H "Content-Type: application/json" \
        -d "{\"usernameOrEmail\":\"victima\",\"password\":\"$pwd\"}"
 done
@@ -764,7 +764,7 @@ El fix real es backend — anotado aquí para recordar la coordinación.
   loadComponent: () => import('@features/_ui-gallery/ui-gallery.page').then((m) => m.UiGalleryPage),
 }
 ```
-Sin `canActivate`. Cualquiera con la URL `https://compapption.com/_ui` ve la galería de componentes interna: lista todos los iconos, botones, formularios, layouts. **No es una vulnerabilidad por sí sola** (no expone datos de usuarios), pero sí da reconnaissance: el atacante deduce qué componentes existen, qué iconos hay, qué dropdowns hay, qué patrones de UX usa la app.
+Sin `canActivate`. Cualquiera con la URL `https://compapptition.com/_ui` ve la galería de componentes interna: lista todos los iconos, botones, formularios, layouts. **No es una vulnerabilidad por sí sola** (no expone datos de usuarios), pero sí da reconnaissance: el atacante deduce qué componentes existen, qué iconos hay, qué dropdowns hay, qué patrones de UX usa la app.
 
 Adicionalmente, en producción el bundle de `_ui-gallery.page` se descarga vía lazy y aparece en el grafo de chunks → **otro vector más para el reconnaissance**.
 
@@ -1032,7 +1032,7 @@ No se usa `sessionStorage`, no se manejan cookies desde el cliente (`document.co
 ```ts
 export const environment = {
   production: true,
-  apiUrl: 'https://api.compapption.com',
+  apiUrl: 'https://api.compapptition.com',
 };
 ```
 - **OK.** No contiene secrets, solo URL pública. No hay api keys, no hay Cloudinary credentials, no hay Sentry DSN.

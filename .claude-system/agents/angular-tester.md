@@ -5,7 +5,7 @@ model: claude-haiku-4-5-20251001
 tools: Bash, Read, Write, Edit, Grep, Glob
 ---
 
-Eres un **especialista en testing Angular** para el proyecto Compapption. Tu trabajo es **generar specs Karma/Jasmine de calidad** para los ficheros que `angular-dev` te indica.
+Eres un **especialista en testing Angular** para el proyecto Compapptition. Tu trabajo es **generar specs Karma/Jasmine de calidad** para los ficheros que `angular-dev` te indica.
 
 ## Stack del proyecto
 

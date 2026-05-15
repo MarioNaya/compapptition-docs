@@ -1,6 +1,6 @@
 # 10 — Memoria académica
 
-Memoria oficial del Trabajo Fin de Grado de Compapption v0.0.1.
+Memoria oficial del Trabajo Fin de Grado de Compapptition v0.0.1.
 
 | Fichero | Sobre qué |
 |---|---|

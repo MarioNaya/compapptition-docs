@@ -123,7 +123,7 @@ Tres reglas vigentes: `golden-rule.md` (dónde se escribe código), `domain-know
 
 **Heurística que se ha consolidado:** delegar lo que requiere lectura masiva o experticia angosta; ejecutar directamente lo que requiere síntesis con contexto vivo.
 
-## Composición concreta del repo de Compapption
+## Composición concreta del repo de Compapptition
 
 El sistema vive en `.claude/` del proyecto de trabajo. Su evolución relevante:
 

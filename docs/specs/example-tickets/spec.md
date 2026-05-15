@@ -9,7 +9,7 @@
 
 ## 1. Contexto y motivación
 
-Compapption no tiene sistema in-app de soporte. Si un usuario encuentra un bug o duda, el único canal era un `mailto:` en el footer. El plan original era F1 del Bloque F → 0.0.2.
+Compapptition no tiene sistema in-app de soporte. Si un usuario encuentra un bug o duda, el único canal era un `mailto:` en el footer. El plan original era F1 del Bloque F → 0.0.2.
 
 **Decisión D37:** adelantar el sistema in-app a 0.0.1. Permite cobertura desde día 1, trazabilidad de issues, y escalabilidad a triage / asignación en 0.0.2. El `mailto:` se mantiene como fallback sólo para usuarios sin sesión.
 
@@ -154,9 +154,9 @@ CERRADO → (estado terminal)
 
 **Ficheros canónicos a leer antes de empezar:**
 
-- `<repo-codigo>/api/src/main/java/com/compapption/api/service/InvitacionService.java` — patrón de service con notificación SSE.
-- `<repo-codigo>/api/src/main/java/com/compapption/api/service/EmailService.java` — patrón de envío email para extender con `enviarNotificacionAdminTicket`.
-- `<repo-codigo>/api/src/main/java/com/compapption/api/exception/GlobalExceptionHandler.java` — para asegurar que `ConflictoEstadoException` se traduce a 409.
+- `<repo-codigo>/api/src/main/java/com/compapptition/api/service/InvitacionService.java` — patrón de service con notificación SSE.
+- `<repo-codigo>/api/src/main/java/com/compapptition/api/service/EmailService.java` — patrón de envío email para extender con `enviarNotificacionAdminTicket`.
+- `<repo-codigo>/api/src/main/java/com/compapptition/api/exception/GlobalExceptionHandler.java` — para asegurar que `ConflictoEstadoException` se traduce a 409.
 - `<repo-codigo>/front-web/src/app/features/invitaciones/...` — patrón de feature análoga (página lista + página detalle + service HTTP-thin + integración con notification badge en navbar).
 
 **Refactors implícitos:**

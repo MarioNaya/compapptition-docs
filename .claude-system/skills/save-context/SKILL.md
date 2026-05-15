@@ -6,7 +6,7 @@ command: /save-context
 
 # save-context
 
-Actualiza el contexto entre sesiones del proyecto Compapption.
+Actualiza el contexto entre sesiones del proyecto Compapptition.
 
 ## Uso
 

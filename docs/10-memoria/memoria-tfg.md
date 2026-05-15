@@ -1,861 +1,864 @@
-# Compapption — Plataforma para la gestión integral de competiciones deportivas amateur, construida íntegramente con un sistema de desarrollo asistido por inteligencia artificial
+# MÓDULO PROYECTO
 
-**Trabajo Fin de Grado**
-Autor: Mario Naya de Luis
-Tutor: Reynaldo Muñoz de Diego
-Convocatoria: Mayo 2026
+**CICLO SUPERIOR DE DESARROLLO DE APLICACIONES MULTIPLATAFORMA**
+
+- **Nombre:** Mario Naya de Luis
+- **DNI:** _<a rellenar antes de la entrega>_
+- **Curso:** 2025-2026
+- **Tutor:** Reynaldo Muñoz de Diego
+- **Convocatoria:** Junio 2026
+- **Proyecto:** **Compapptition** — Plataforma para la gestión integral de competiciones deportivas amateur (ligas, eliminatorias y formatos mixtos), construida íntegramente con un sistema de desarrollo asistido por inteligencia artificial.
 
 ---
 
 ## Repositorios del proyecto
 
-El TFG se entrega distribuido en tres repositorios públicos en GitHub:
+El proyecto se entrega distribuido en tres repositorios públicos en GitHub:
 
 - **Backend (Spring Boot + Java 21):** <https://github.com/MarioNaya/api>
 - **Frontend web (Angular 21):** <https://github.com/MarioNaya/compapptition-front-web>
 - **Documentación pública:** <https://github.com/MarioNaya/compapptition-docs>
 
-> El repositorio de documentación pública (`compapptition-docs`) contiene **material adicional que complementa y completa la información ofrecida en esta memoria**: manual técnico narrado, catálogo extendido de decisiones D01..D41, informes íntegros de las trece auditorías con sus hallazgos clasificados por severidad, plantillas reutilizables del sistema agéntico bajo licencia MIT, diagramas, manual de usuario, *runbook* de despliegue y archivo histórico del proceso. La memoria se ha redactado para ser autosuficiente como entrega académica, pero **la lectura cruzada con `compapptition-docs` ofrece una visión más precisa del contexto total del proyecto** y es la fuente de verdad sobre cifras, trazabilidad y procedimientos.
+> El repositorio de documentación pública (`compapptition-docs`) contiene material adicional que **complementa y completa** esta memoria: manual técnico narrado, catálogo extendido de decisiones D01..D45, informes íntegros de las trece auditorías con sus hallazgos clasificados por severidad, plantillas reutilizables del sistema agéntico bajo licencia MIT, diagramas, manual de usuario y _runbook_ de despliegue. La memoria se ha redactado para ser autosuficiente como entrega académica, pero la lectura cruzada con `compapptition-docs` ofrece una visión más precisa del contexto total del proyecto.
 
 ---
 
-## Resumen
+# Contenido
 
-Se presenta **Compapption**, una aplicación web para la gestión de competiciones deportivas amateur (ligas, eliminatorias y formatos mixtos) que cubre el ciclo completo: registro de competiciones, inscripción de equipos, gestión de plantillas, programación de partidos, registro de resultados y eventos, generación automática de estadísticas y clasificación, mensajería 1-a-1 entre participantes y notificaciones en tiempo real. La aplicación se compone de un *backend* en **Spring Boot 4 sobre Java 21** con persistencia **MySQL** y un *frontend* en **Angular 21 zoneless con signals** y **Tailwind 4**, integrando autenticación **JWT con refresh-cookie** *HttpOnly*, control de acceso basado en roles, *rate limiting*, defensa en profundidad y servicios externos (Cloudinary para imágenes, SMTP del hosting compartido para correo).
+1. [Identificación del proyecto](#1-identificación-del-proyecto)
+2. [Introducción](#2-introducción)
+3. [Análisis previo, planificación y presupuesto](#3-análisis-previo-planificación-y-presupuesto)
+4. [Fases de desarrollo](#4-fases-de-desarrollo)
+5. [Diseño e implementación de la base de datos](#5-diseño-e-implementación-de-la-base-de-datos)
+6. [Diseño de interfaz de usuario](#6-diseño-de-interfaz-de-usuario)
+7. [Estructura del proyecto: clases y elementos fundamentales del desarrollo](#7-estructura-del-proyecto-clases-y-elementos-fundamentales-del-desarrollo)
+8. [Pruebas](#8-pruebas)
+9. [Generación del JavaDoc](#9-generación-del-javadoc)
+10. [Generación y descripción de ejecutables](#10-generación-y-descripción-de-ejecutables)
+11. [Manual de usuario](#11-manual-de-usuario)
+12. [Desarrollo evolutivo de la aplicación](#12-desarrollo-evolutivo-de-la-aplicación)
+13. [Bibliografía y documentación de referencia](#13-bibliografía-y-documentación-de-referencia)
 
-El TFG presenta dos aportes diferenciados. El primero es la **aplicación en sí**, defendible desde criterios profesionales: 200 *tests* unitarios verdes, cuatro auditorías ejecutadas por agentes especializados con permisos acotados —independientes de los agentes implementadores y separadas del flujo de desarrollo— sobre arquitectura *backend*, arquitectura *frontend*, seguridad *backend* y seguridad *frontend*, con re-auditorías post-Sprint en veredicto verde, y conformidad con RGPD/LSSI desde el primer día de apertura de beta. El segundo —y el que constituye la tesis principal— es la **metodología de desarrollo íntegramente centrada en inteligencia artificial agéntica** con la que la aplicación ha sido construida: un sistema multiagente coreografiado sobre Claude Code con memoria persistente entre sesiones, gobernanza explícita por decisiones registradas, *skills* y comandos slash personalizados, y auditorías recurrentes como bucle de calidad.
+**Anexos**:
 
-La memoria documenta ambos aportes con el mismo nivel de detalle y argumenta, con métricas de la propia ejecución del proyecto, que la combinación de criterio humano y agentes especializados permite alcanzar niveles de calidad, robustez y rigor habitualmente reservados a equipos pequeños trabajando varios meses, en una fracción del tiempo y por una sola persona.
-
-**Palabras clave:** competiciones deportivas, gestión amateur, Spring Boot, Angular, sistemas agénticos, desarrollo asistido por IA, Claude Code, memoria persistente, RBAC, JWT.
-
-## Abstract
-
-This work presents **Compapption**, a web application for managing amateur sports competitions (leagues, knockout brackets and mixed formats) covering the full lifecycle: competition registration, team enrolment, roster management, fixture scheduling, result and event recording, automatic statistics and standings, one-to-one messaging between participants, and real-time notifications. The application is built with a **Spring Boot 4 backend on Java 21** with **MySQL** persistence and an **Angular 21 zoneless front-end with signals** and **Tailwind 4**, featuring **JWT** authentication with **HttpOnly refresh-cookie**, role-based access control, rate limiting, defense in depth, and integration with third-party services (Cloudinary for images, SMTP del hosting for email).
-
-The thesis offers two differentiated contributions. The first is the **application itself**, defensible against professional standards: 200 passing unit tests, four audits executed by specialised agents with scoped permissions — independent from the implementer agents and decoupled from the development flow — covering backend architecture, front-end architecture, backend security and front-end security, with post-Sprint re-audits all in green status, and full RGPD/LSSI compliance from the first day of beta opening. The second — and the one that constitutes the main thesis — is the **fully AI-agentic development methodology** with which the application was built: a choreographed multi-agent system on top of Claude Code with persistent cross-session memory, explicit governance through recorded decisions, custom skills and slash commands, and recurrent audits as a quality loop.
-
-This memoir documents both contributions with the same level of detail, and argues, using metrics from the project's own execution, that combining human judgement with specialised agents enables levels of quality, robustness and rigour normally reserved for small teams working over several months, achieved in a fraction of that time by a single person.
-
-**Keywords:** sports competition management, amateur leagues, Spring Boot, Angular, agentic systems, AI-assisted development, Claude Code, persistent memory, RBAC, JWT.
-
----
-
-# 1. Introducción
-
-## 1.1. Contexto personal y motivación
-
-Este Trabajo Fin de Grado se inscribe en una transición profesional concreta: de una primera carrera centrada en gestión y liderazgo a una segunda etapa como ingeniero de *software* especializado en sistemas agénticos, posición que el autor ocupa actualmente en Hiberus, donde diseña arquitecturas de memoria persistente y patrones de orquestación entre agentes basados en grandes modelos de lenguaje para proyectos de gran escala. La motivación del proyecto, por tanto, va más allá del trámite académico: se trata de **producir una pieza de portfolio que demuestre, con un caso de estudio completo, que el desarrollo profesional asistido por agentes ha alcanzado un punto de madurez que justifica replantear los procesos clásicos** —*scrum* humano puro, *pair programming* tradicional, revisión por pares como única fuente de calidad— por flujos donde criterio humano y agentes especializados colaboran de manera estructurada.
-
-La elección del dominio de aplicación no es accidental. La gestión de competiciones deportivas amateur es un ejemplo paradigmático de problema con baja barrera tecnológica pero alta carga operativa: cualquier persona con una hoja de cálculo puede llevar una liga de oficina, pero la fricción acumulada (mensajes sueltos en *WhatsApp*, calendarios desordenados, resultados que se pierden) es alta. Existen soluciones comerciales —*TeamSnap*, *LeagueApps*, *SportEasy*— pero suelen estar pensadas para clubes profesionales o semiprofesionales, con *pricing* y modelos de adopción que las hacen incómodas para grupos reducidos. **El hueco que llena Compapption** es el de la organización amateur autogestionada, sin ánimo de lucro, donde la barrera de entrada importa más que la profundidad de funcionalidades.
-
-## 1.2. Objetivos generales
-
-El proyecto persigue dos objetivos generales, concebidos como complementarios:
-
-- **OG-1 (producto):** entregar una aplicación funcional, segura y mantenible que cubra todo el ciclo de vida de una competición deportiva amateur, defendible ante un tribunal académico con criterios industriales y abierta a una beta real con usuarios externos.
-- **OG-2 (metodología):** documentar y validar empíricamente un método de desarrollo asistido por agentes de IA, basado en orquestación multiagente, memoria persistente entre sesiones y gobernanza por decisiones explícitas, mostrando qué se gana, qué se pierde y qué deja de ser viable comparado con un proceso clásico.
-
-## 1.3. Objetivos específicos
-
-Derivados de los anteriores, se enumeran los siguientes objetivos específicos:
-
-- **OE-1.** Modelar el dominio de competiciones, equipos, jugadores, partidos, eventos, estadísticas, clasificaciones, invitaciones, mensajería y notificaciones en un esquema relacional consistente, con DTOs proyectados a las necesidades del cliente para no exponer la entidad JPA al frontend.
-- **OE-2.** Implementar autenticación con JWT, *refresh token* en cookie *HttpOnly* con *single-flight* y bloqueo de cuenta tras intentos fallidos, junto con un sistema RBAC granular (admin de sistema, admin de competición, manager de equipo, jugador, espectador).
-- **OE-3.** Construir un *frontend* moderno (Angular 21 *zoneless* con *signals*) que consuma la API del *backend* y ofrezca una experiencia de usuario adaptada a móvil y escritorio.
-- **OE-4.** Aplicar defensa en profundidad: *rate limiting*, validación de tipo real de imágenes mediante *magic-bytes*, cabeceras de seguridad (HSTS, CSP, X-Frame-Options, *Referrer-Policy*), sincronización de cierre de sesión multi-pestaña y *honeypot* anti-bot en el registro.
-- **OE-5.** Cubrir el dominio con tests unitarios (≥150 backend), tests de integración Postman para los flujos críticos y auditorías independientes de arquitectura y seguridad por pasada de Sprint, persiguiendo veredicto verde.
-- **OE-6.** Cumplir con RGPD y LSSI-CE desde el primer día de apertura a usuarios externos: política de privacidad, aviso legal, términos de uso y banner informativo de *cookies*.
-- **OE-7.** Diseñar un sistema multiagente sobre Claude Code que cubra implementación, arquitectura, calidad, seguridad y gobernanza, con memoria persistente entre sesiones (`CONTEXTO.md`, `DECISIONES.md`, `session-log.md`) y *skills* y comandos slash personalizados.
-- **OE-8.** Documentar todas las decisiones relevantes con trazabilidad completa (D01..D38 y siguientes), de forma que un revisor pueda reconstruir el porqué de cada cambio sin abrir un *ticket*.
-- **OE-9.** Desplegar una *beta* pública controlada en hosting compartido con base de datos MySQL gestionada, dominios reales (`compapption.com` y `api.compapption.com`), correo SMTP con remitente propio y almacenamiento de imágenes en Cloudinary.
-
-## 1.4. Estructura de la memoria
-
-La memoria está organizada en doce capítulos. Tras esta introducción, el **capítulo 2** revisa el estado del arte tanto de aplicaciones de gestión deportiva amateur como, sobre todo, de herramientas de desarrollo asistido por IA, posicionando la aproximación elegida. El **capítulo 3** detalla el análisis de requisitos funcionales y no funcionales. El **capítulo 4** describe el diseño técnico de la aplicación: arquitectura, modelo de datos y justificación del *stack*. El **capítulo 5** —el más largo y el central de la tesis— documenta la metodología de desarrollo IA-céntrica: arquitectura del sistema multiagente, gestión de memoria entre sesiones, gobernanza por decisiones, *skills* y comandos slash, auditorías recurrentes como bucle de calidad, conexión con marcos personales del autor (`Choreon-framework` y `Task-aware-pointer`) y métricas reales del proyecto. El **capítulo 6** narra la implementación, organizada por retos técnicos clave. El **capítulo 7** detalla las pruebas y auditorías. El **capítulo 8** documenta el despliegue *beta*. El **capítulo 9** recoge las conclusiones, limitaciones y líneas futuras. La **bibliografía** y los **anexos** cierran el documento.
+- [Anexo A. Catálogo extendido de requisitos](#anexo-a-catálogo-extendido-de-requisitos) (≈ 70 RF/RNF detallados)
+- [Anexo B. Casos de uso completos](#anexo-b-casos-de-uso-completos) (12 UC con flujo, excepciones y postcondiciones)
+- [Anexo C. Validación detallada de los objetivos OG-1, OG-2 y OE-1..OE-9](#anexo-c-validación-detallada-de-los-objetivos)
+- [Anexo D. Decisiones D01..D45 (registro completo)](#anexo-d-decisiones-d01d45-registro-completo)
+- [Anexo E. Conclusiones, lecciones aprendidas y limitaciones](#anexo-e-conclusiones-lecciones-aprendidas-y-limitaciones)
+- [Anexo F. Inventario completo de agentes y comandos del sistema agéntico](#anexo-f-inventario-completo-de-agentes-y-comandos-del-sistema-agéntico)
 
 ---
 
-# 2. Estado del arte
+# 1. Identificación del proyecto
 
-## 2.1. Aplicaciones de gestión deportiva amateur
-
-El espacio de aplicaciones para gestionar competiciones deportivas en el ámbito amateur está parcialmente cubierto por tres categorías de productos, ninguna de las cuales encaja perfectamente con la propuesta de Compapption:
-
-- **Plataformas comerciales generalistas para clubes** (*TeamSnap*, *LeagueApps*, *SportEasy*). Pensadas para clubes con presupuesto y necesidad de funcionalidad amplia: gestión de pagos, escuelas deportivas, comunicación masiva con padres y madres. Las funcionalidades solapan en parte con Compapption (calendario, plantillas, partidos, resultados) pero el modelo comercial (suscripción mensual, *onboarding* asistido, llamadas de venta) y la complejidad de la interfaz están por encima de lo que un grupo de oficina o un equipo de barrio necesita.
-- **Hojas de cálculo compartidas y grupos de mensajería**. La solución *de facto* para la mayoría de competiciones amateur reales: una hoja de Google con la clasificación que alguien actualiza a mano y un grupo de *WhatsApp* para los avisos. Funciona y es gratuita, pero la fricción se acumula partido a partido y dependes de que esa "alguien" siga siendo voluntario.
-- **Aplicaciones de federación o circuito específico**. *Apps* desarrolladas por federaciones autonómicas o circuitos privados (pádel, *running*) que sólo sirven a sus competiciones cerradas. No abren a competiciones autogestionadas.
-
-Compapption se posiciona en el hueco intermedio: la facilidad de adopción de una hoja de cálculo (gratis, registro inmediato, sin venta), la riqueza funcional de las plataformas comerciales (calendario, estadísticas, mensajería, notificaciones en tiempo real) y la apertura semántica de no estar atado a una federación.
-
-## 2.2. Desarrollo asistido por inteligencia artificial: panorama actual
-
-El segundo —y en este TFG el principal— campo a revisar es el del desarrollo de *software* asistido por inteligencia artificial. Desde la liberación de **GitHub Copilot** en 2021 y la posterior aparición de modelos generales de gran tamaño (la familia GPT, Claude, Gemini, Llama y derivados), la disciplina ha evolucionado con rapidez.
-
-### 2.2.1. Tres paradigmas en uso
-
-A día de hoy conviven tres paradigmas operativos:
-
-1. **Auto-completado en tiempo real** (Copilot, *Cursor*, *Continue*). El asistente sugiere fragmentos de código mientras el ingeniero teclea. La integración es de baja fricción, pero la responsabilidad de la arquitectura, la coherencia entre archivos y la calidad final sigue siendo enteramente humana. Los estudios académicos de los últimos tres años muestran ganancias de productividad reales (≈30-50% en tareas rutinarias) pero también un incremento de defectos de seguridad atribuibles a sugerencias asumidas sin verificación.
-2. **Edición agéntica de proyectos** (*Cursor* en modo *agent*, *Aider*, *Cline*). Un agente lee y modifica varios archivos en secuencia para implementar una *feature* o corregir un *bug*, dialogando con el usuario en lenguaje natural. Aporta contexto entre archivos pero suele perder coherencia en sesiones largas y carece de memoria estructurada entre sesiones.
-3. **Sistemas multiagente con memoria persistente** (*Claude Code* con orquestación personalizada, *Devin*, *Cognition*). Varios agentes especializados —desarrollo, arquitectura, revisión, seguridad— coordinados por un agente principal o por reglas explícitas, con artefactos de memoria que sobreviven a la sesión. Es el paradigma que adopta este TFG.
-
-### 2.2.2. Posicionamiento de la metodología de Compapption
-
-La metodología documentada en el capítulo 5 toma el tercer paradigma como base y añade dos elementos que el autor considera diferenciales:
-
-- **Memoria estructurada de tres niveles**: estado actual (`CONTEXTO.md`, ≤80 líneas, leído al arranque de cada sesión), historial de decisiones (`DECISIONES.md`, D01..D38), y log granular de sesiones (`session-log.md`, métricas por sesión). La distinción entre estado, decisiones y métricas es deliberada y se discute en detalle en §5.2.
-- **Gobernanza explícita por reglas vinculantes**: archivos en `.claude/rules/` que constituyen el contrato entre el autor y los agentes. La regla más relevante es la "regla de oro" que reguló durante meses qué directorios podían ser modificados (§5.4).
-
-### 2.2.3. Marcos personales del autor
-
-Este TFG se conecta con dos *frameworks* personales del autor en desarrollo paralelo:
-
-- **`Choreon-framework`**: marco para *Spec-Driven Development* con arquitectura coreografiada entre agentes. Los principios de orquestación que se aplican aquí son una instancia concreta del modelo más general de `Choreon`.
-- **`Task-aware-pointer`**: patrón de memoria que optimiza qué fragmento del contexto inicial se carga al comenzar una tarea, evitando saturar la ventana de contexto con información irrelevante. La estrategia de cargar `CONTEXTO.md` (≤80 líneas) y bajo demanda el resto es una aplicación concreta de este patrón.
-
-Ambos *frameworks* están publicados en [marionaya.com](https://www.marionaya.com) y se mencionan aquí únicamente como contexto profesional del autor; la metodología de Compapption es independiente y autocontenida.
+| Campo                        | Valor                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Denominación**             | Compapptition — Plataforma de gestión de competiciones deportivas amateur                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Autor**                    | Mario Naya de Luis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Curso**                    | 2.º del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (2025-2026)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Tipo de proyecto**         | Aplicación web _full-stack_ (backend REST + frontend SPA) con servicios externos integrados (CDN de imágenes, SMTP transaccional). Adicionalmente, **caso de estudio metodológico** sobre desarrollo de software íntegramente asistido por sistemas multiagente de inteligencia artificial.                                                                                                                                                                                                                                                                                                                                                                          |
+| **Fundamento**               | Las ligas y torneos amateur (peñas de fútbol, ligas de baloncesto entre amigos, torneos de pádel de barrio, competiciones internas de empresas o universidades) se gestionan hoy mayoritariamente con grupos de WhatsApp y hojas de cálculo. Esto produce pérdida de información, conflictos sobre resultados, calendarios incompletos y ausencia de estadísticas históricas. **Compapptition federa todo el ciclo de vida** de una competición amateur en una sola aplicación: alta de equipos, generación automática de calendarios, registro de resultados y eventos por jugador, clasificaciones en vivo, mensajería 1-a-1 entre participantes y soporte in-app. |
+| **Objetivos**                | (1) Entregar un producto funcional, seguro y mantenible defendible bajo criterios profesionales (auditorías, _tests_ automatizados, conformidad RGPD/LSSI). (2) Documentar y validar empíricamente una metodología de desarrollo asistido por agentes de IA, construida sobre Claude Code con memoria persistente y gobernanza explícita por decisiones, mostrando qué se gana, qué se pierde y qué deja de ser viable comparado con un proceso clásico. Detalle en §1.2 de la Introducción.                                                                                                                                                                         |
+| **Destinatarios**            | Organizadores de ligas y torneos amateur (presidentes de peña, monitores deportivos, coordinadores de torneos universitarios o de empresa). Jugadores y aficionados que participan en esas competiciones y desean histórico de estadísticas y comunicación con el resto.                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Lenguaje de programación** | **Java 21** (backend) y **TypeScript 5.9** (frontend).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Base de datos**            | **MySQL 8.x** sobre InnoDB con codificación `utf8mb4`, gestionada por Hibernate vía JPA.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Entregables**              | Tres repositorios públicos en GitHub (backend, frontend, documentación), aplicación desplegada en `https://compapptition.com` (frontend en Hostinger + backend en Railway), esta memoria académica en formato Word/PDF, manual técnico extendido en `compapptition-docs`, manual de usuario público publicado junto a la app, suite de tests automatizados verde (200/200 backend + 219/219 frontend + 14/14 E2E) y conjunto de informes de auditoría (cuatro originales más nueve re-auditorías post-Sprint).                                                                                                                                                       |
 
 ---
 
-# 3. Análisis de requisitos
+# 2. Introducción
 
-## 3.1. Requisitos funcionales
+## 2.1. Contexto personal y motivación
 
-El catálogo de requisitos funcionales se organiza por dominio, no por iteración. Se listan los más relevantes; el catálogo completo está en el anexo A.
+Compapptition es el proyecto del **Módulo Proyecto del CFGS DAM** del autor, desarrollado durante el curso 2025-2026. Se eligió el dominio de gestión de competiciones deportivas amateur por dos razones convergentes: (a) familiaridad personal con la frustración operativa de coordinar ligas amateur de fútbol y pádel mediante WhatsApp y hojas de cálculo dispersas, lo que prometía un caso de uso real con problemas concretos a resolver, y (b) la riqueza intrínseca del dominio — múltiples actores (organizador, manager de equipo, jugador, árbitro, espectador), múltiples formatos de competición (liga, _playoff_, mixto), eventos temporales con cargas de resultado y estadísticas, mensajería en tiempo real, integración con servicios externos — que ofrecía el grado de complejidad necesario para defender competencias técnicas a nivel ciclo superior.
 
-**Autenticación y usuarios**
+El proyecto crece paralelamente a la transición profesional del autor desde desarrollo _backend_ convencional hacia ingeniería de sistemas asistidos por IA. Esta segunda dimensión transforma la naturaleza del trabajo: **el proyecto se construye íntegramente con un sistema multiagente de IA orquestado por el autor**, lo que permite pasar el mismo módulo desde un ejercicio académico estándar hacia un caso de estudio metodológico defendible. Esa segunda dimensión constituye el aporte diferencial, no la implementación en sí.
 
-- RF-1. Un usuario debe poder registrarse con *username*, *email* y contraseña, aceptando explícitamente Términos y Política de privacidad.
-- RF-2. La contraseña debe cumplir como mínimo 8 caracteres, una mayúscula y un dígito.
-- RF-3. Tras 5 intentos fallidos consecutivos, la cuenta queda bloqueada 15 minutos.
-- RF-4. Un usuario debe poder recuperar su contraseña vía email con enlace de un solo uso.
-- RF-5. Un usuario debe poder editar su perfil, cambiar contraseña y solicitar la baja.
+## 2.2. Doble aporte y tesis del proyecto
 
-**Competiciones, equipos y jugadores**
+El módulo presenta **dos aportes diferenciados** que la memoria documenta con el mismo nivel de detalle:
 
-- RF-6. Un usuario autenticado debe poder crear una competición, eligiendo deporte, formato (liga, *playoff*, mixto) y reglas específicas.
-- RF-7. El creador de una competición es por defecto su admin y puede transferir el rol o invitar admins adicionales.
-- RF-8. Un usuario debe poder crear un equipo, ser su manager por defecto y transferir el rol.
-- RF-9. El manager de un equipo debe poder invitar a jugadores por *email* (con o sin cuenta).
-- RF-10. El admin de competición debe poder inscribir equipos por código compartido, invitación directa o aprobación de solicitudes.
+1. **La aplicación Compapptition** — defendible desde criterios profesionales: 200 _tests_ unitarios verdes en _backend_ y 219 en _frontend_ con cobertura medida con umbrales bloqueantes, suite _end-to-end_ automatizada con Playwright, cuatro auditorías ejecutadas por agentes especializados con permisos acotados —independientes de los agentes implementadores y separadas del flujo de desarrollo— sobre arquitectura _backend_, arquitectura _frontend_, seguridad _backend_ y seguridad _frontend_, con re-auditorías post-Sprint en veredicto verde, y conformidad RGPD/LSSI desde el primer día de apertura de beta.
 
-**Calendario, partidos, resultados**
+2. **La metodología de desarrollo IA-céntrica** — un sistema multiagente coreografiado sobre Claude Code con memoria persistente entre sesiones, gobernanza explícita por decisiones registradas, _skills_ y comandos _slash_ personalizados, y auditorías recurrentes como bucle de calidad. La memoria argumenta, con métricas de la propia ejecución del proyecto, que la combinación de criterio humano y agentes especializados permite alcanzar niveles de calidad, robustez y rigor reservados habitualmente a equipos pequeños trabajando varios meses, en una fracción del tiempo y por una sola persona. Esta tesis se desarrolla en detalle como subsección destacada de **§4.1 Fases de desarrollo** (apartado de metodología transversal).
 
-- RF-11. La aplicación debe generar el calendario automáticamente según el formato de la competición.
-- RF-12. El admin debe poder cambiar fecha, hora y lugar de cualquier partido programado.
-- RF-13. Quien tenga rol de admin de competición o manager de uno de los equipos debe poder cargar resultado y eventos del partido.
-- RF-14. La clasificación debe actualizarse automáticamente con cada resultado válido.
+## 2.3. Estado del arte — apps de gestión deportiva amateur
 
-**Mensajería y notificaciones**
+Existen aplicaciones consolidadas en este nicho, principalmente del mercado anglosajón:
 
-- RF-15. Cualquier par de usuarios con contexto compartido (mismo equipo, misma competición o invitación pendiente) debe poder iniciar una conversación 1-a-1.
-- RF-16. La aplicación debe notificar en tiempo real (SSE) los eventos relevantes: mensajes, invitaciones, cambios de estado de tickets, resultados cargados, cambios de partido.
-- RF-17. Un usuario debe poder consultar el histórico de notificaciones, marcarlas como leídas y eliminarlas.
+- **TeamSnap** — el estándar _de facto_ en EE. UU. Gestiona equipos individuales con calendario, asistencias, mensajería y pagos. Modelo _premium_ freemium (gratis hasta 1 equipo). Carece de gestión a nivel competición/liga: cada equipo es una isla.
+- **LeagueApps** — pensado para organizaciones que gestionan **múltiples ligas y temporadas**, con énfasis en pagos, registros e informes para gestores deportivos profesionales. Coste anual significativo; enfocado a clubes con presupuesto.
+- **SportEasy** — competidor europeo con foco en clubes federados de fútbol y rugby. Cubre calendario, convocatorias y comunicación. Limitado en formatos mixtos liga + _playoff_ y sin estadísticas configurables por deporte.
 
-**Soporte**
+**Hueco que llena Compapptition.** Una plataforma libre, multi-deporte y con especial soporte para los formatos típicos del amateur español (ligas locales con _playoff_, torneos de eliminatoria pura, formatos mixtos grupo-eliminatoria), con foco en la operativa real del organizador (calendario automático, RBAC granular por competición, mensajería 1-a-1) y bajo el modelo de coste mínimo (alojamiento compartido, sin barreras de entrada). Para un amateur que organiza una liga interna anual de su empresa, Compapptition ofrece la usabilidad de TeamSnap aplicada a varias competiciones simultáneas sin coste licencia.
 
-- RF-18. Un usuario autenticado debe poder abrir un *ticket* de soporte desde el *dropdown* de ayuda del *navbar*.
-- RF-19. El admin de sistema debe poder gestionar todos los *tickets* desde el panel admin.
+## 2.4. Estado del arte — desarrollo asistido por IA
 
-**Documentación**
+El segundo eje del proyecto exige situarlo en el panorama actual de las herramientas de asistencia con IA al desarrollo de _software_:
 
-- RF-20. La aplicación debe ofrecer un manual de usuario accesible sin salir del *frontend*.
-- RF-21. La aplicación debe ofrecer un *tour* guiado por las vistas principales.
+- **GitHub Copilot** (autocompletado en línea con LLM) y **Cursor** (IDE con _chat_ y edición multi-fichero) son las herramientas de adopción mayoritaria a finales de 2025; orientadas a **mejorar la productividad puntual** del desarrollador en tareas concretas.
+- **Claude Code** (Anthropic, CLI) y **Aider** (open source) representan el siguiente paso: agentes capaces de leer, escribir, ejecutar comandos y mantener contexto a lo largo de sesiones largas. Permiten delegar tareas de mayor granularidad, no solo completar líneas.
+- **Sistemas multiagente coreografiados con memoria persistente** son la frontera actual: agentes especializados con _prompts_ y permisos diferenciados, comunicándose entre sí mediante artefactos persistentes (no mensajería efímera). Frameworks como `Choreon` o patrones como `Task-aware-pointer` (ambos publicados en [marionaya.com](https://www.marionaya.com)) materializan esta tendencia.
 
-## 3.2. Requisitos no funcionales
-
-- RNF-1. **Seguridad.** La aplicación debe seguir las recomendaciones del OWASP Top 10 en lo aplicable: cabeceras HSTS/CSP/X-Frame-Options/Referrer-Policy, autenticación con JWT firmado con HMAC-SHA512, *refresh token* en cookie *HttpOnly Secure SameSite=Strict*, *rate limiting*, validación de subida de archivos por *magic-bytes*, *honeypot* anti-bot, *single-flight* en refresh para evitar carrera de tokens, sincronización multi-pestaña al cerrar sesión.
-- RNF-2. **Cumplimiento legal.** RGPD/LOPDGDD para datos personales, LSSI-CE para presencia online: política de privacidad, aviso legal, términos de uso, banner informativo de *cookies*, derechos ARCO operativos.
-- RNF-3. **Rendimiento.** Una página debe cargar en ≤2 s en red 4G; las consultas paginadas no deben superar 200 ms en P95; los *endpoints* críticos del *dashboard* deben evitar problemas N+1.
-- RNF-4. **Escalabilidad.** La arquitectura debe permitir un escalado vertical razonable hasta varios centenares de usuarios concurrentes sin rediseño. Multi-tenant *real* (varias organizaciones aisladas) queda fuera del alcance del TFG.
-- RNF-5. **Mantenibilidad.** Cobertura de tests unitarios suficiente para detectar regresiones en *services* y *mappers*; auditorías de arquitectura y seguridad recurrentes en veredicto verde.
-- RNF-6. **Usabilidad.** Interfaz adaptada a móvil y escritorio, manual de usuario disponible, *tour* guiado integrado.
-- RNF-7. **Disponibilidad.** Sin SLA formal por la naturaleza no comercial del servicio; objetivo 99% de disponibilidad medida por monitorización ad-hoc.
-
-## 3.3. Casos de uso principales
-
-Se documentan los flujos completos en el anexo B. Los casos de uso principales son:
-
-- CU-1. Registro y primer login de un usuario nuevo.
-- CU-2. Creación de competición liga + inscripción de equipos + generación de calendario + carga de resultado de jornada + visualización de clasificación.
-- CU-3. Aceptación de invitación de equipo desde *email*.
-- CU-4. Conversación 1-a-1 entre dos usuarios.
-- CU-5. Apertura y resolución de *ticket* de soporte.
-- CU-6. Recuperación de contraseña.
-- CU-7. Aplicación administrativa: bloqueo de cuenta tras intentos fallidos, eliminación de cuenta por solicitud RGPD.
+Compapptition se construye con la tercera generación: un sistema multiagente sobre Claude Code, con memoria persistente entre sesiones y gobernanza explícita por decisiones, integrado en el flujo del autor como pieza sustantiva (no asistente puntual). El sistema realmente utilizado durante el desarrollo se compone de **trece agentes**, **diez comandos _slash_**, **tres reglas globales** y **diez _skills_** declaradas en `.claude/` del repositorio interno del autor; el detalle se describe en §4.1 (subsección "Metodología de desarrollo IA-céntrica"). Una versión refactorizada y depurada del sistema —con _handoffs_ explícitos por plantilla y separación canónica entre arquitectos diseñadores y auditores— se publica bajo licencia MIT en el repositorio público de documentación (`compapptition-docs/.claude-system/`) como artefacto reusable. Esta memoria describe el sistema real que se usó, no la versión publicada como _framework_.
 
 ---
 
-# 4. Diseño
+# 3. Análisis previo, planificación y presupuesto
 
-## 4.1. Arquitectura general
+## 3.1. Aspectos generales de la aplicación
 
-Compapption sigue una arquitectura clásica de tres capas con separación nítida entre cliente y servidor:
+Compapptition es una **aplicación web** _full-stack_ accesible desde navegador en `https://compapptition.com`. Se compone de:
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  Cliente (navegador del usuario)                                │
-│  • Angular 21 zoneless · signals · standalone components        │
-│  • Tailwind 4 · LOCALE_ID 'es'                                  │
-│  • SSE para notificaciones en tiempo real                       │
-└──────────────────┬──────────────────────────────────────────────┘
-                   │  HTTPS
-                   ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Servidor de aplicación (hosting compartido (VPS))                         │
-│  • Spring Boot 4 · Java 21                                      │
-│  • Spring Security (JWT + refresh cookie)                       │
-│  • RBAC con @PreAuthorize + RbacService                         │
-│  • Bucket4j (rate limiting) · async logging                     │
-└──────┬──────────────────────────────┬─────────────┬─────────────┘
-       │                              │             │
-       ▼                              ▼             ▼
-┌─────────────┐            ┌──────────────────┐ ┌─────────────┐
-│  MySQL 8    │            │  Cloudinary      │ │  SMTP       │
-│  hosting    │            │  (imágenes)      │ │  hosting    │
-└─────────────┘            └──────────────────┘ └─────────────┘
-```
+- **Backend REST**: API HTTP/JSON construida con Spring Boot 4 sobre Java 21, conectada a una base de datos relacional MySQL. Expone 105 _endpoints_ productivos agrupados en 17 controladores. Despliegue en Railway (plan _hobby_) con dominio `https://api.compapptition.com`.
+- **Frontend SPA** (_single-page application_): aplicación de página única en Angular 21 _zoneless_ con _signals_ para gestión reactiva del estado y **sistema de diseño propio en SCSS con tokens CSS** (variables) extraído del prototipo Claude Design, sin frameworks de UI pre-empaquetados ni librerías de utilidades CSS. Tailwind CSS 4.2 se evaluó al inicio del proyecto pero se descartó: el _design system_ final no usa clases _utility_, sólo SCSS _scoped_ por feature con primitivas compartidas en `shared/`. Despliegue como _bundle_ estático en hosting compartido Hostinger.
+- **Almacenamiento de imágenes**: integración con CDN de Cloudinary mediante _upload_ server-side autenticado (las credenciales nunca abandonan el _backend_).
+- **Email transaccional**: SMTP del _hosting_ compartido para envíos automáticos (recuperación de contraseña, invitaciones, notificaciones de tickets).
+- **Notificaciones en tiempo real**: Server-Sent Events (SSE) desde el _backend_ hacia los navegadores conectados.
 
-La elección de cada componente está justificada en §4.5.
+El producto soporta **cinco roles distintos por competición** (administrador de competición, árbitro, manager de equipo, jugador, invitado) más un _flag_ global de administrador del sistema. Un mismo usuario puede tener distinto rol en distintas competiciones simultáneamente, y el control de acceso se evalúa **contextualmente** en cada petición sensible.
 
-## 4.2. Modelo de datos
+La aplicación se entrega como **versión 0.0.1 — beta privada**, abierta a usuarios reales con expectativa de tráfico bajo (red personal del autor). Las decisiones técnicas favorecen simplicidad operativa sobre escalabilidad prematura: hosting compartido, _upload_ server-side, sin sistema de colas, sin caché distribuida.
 
-El modelo persistente cuenta con **24 entidades JPA** que se agrupan en cinco subdominios:
+## 3.2. Especificación de requisitos
 
-- **Auth y usuarios:** `Usuario`, `Rol`, `UsuarioRolCompeticion`.
-- **Competición:** `Competicion`, `Configuracion` (reglas), `Deporte`, `TipoEstadistica`.
-- **Equipo y jugadores:** `Equipo`, `Jugador`, `EquipoJugador`, `EquipoManager`, `SolicitudVinculacionJugador`.
-- **Partidos y eventos:** `Evento`, `Estadistica`, `Clasificacion`.
-- **Operación:** `Conversacion`, `Mensaje`, `Notificacion`, `Invitacion`, `Ticket` (incorporada en sesión S026), `LogModificacion`.
+El catálogo extendido con prioridad, estado y método de verificación para los ≈ 70 requisitos completos del proyecto está disponible en el [Anexo A](#anexo-a-catálogo-extendido-de-requisitos).
 
-El diagrama entidad-relación completo está en el anexo C. Los puntos de modelado más relevantes son:
+### 3.2.1. Requerimientos de sistema (no funcionales)
 
-- **DTOs Simple+Detalle**: cada entidad relevante se proyecta a dos DTOs (`*SimpleDTO` para listados ligeros, `*DetalleDTO` con relaciones cargadas). MapStruct genera el mapeo en compilación.
-- **`@Formula` y `@Where`**: se usan para cálculos derivados no triviales (p. ej. `numEquiposActivos` en `Competicion`) sin viajar a la base de datos.
-- **JOIN FETCH explícitos** en queries críticas para evitar N+1 (D33).
-- **Soft-delete por flag `activo`** en `EquipoJugador` para preservar histórico estadístico al dar de baja a un jugador.
+| ID         | Requisito                                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| RNF-SEG-01 | Todas las contraseñas se almacenan con BCrypt (_workfactor_ 10 para usuarios estándar, 12 para admin de sistema).                             |
+| RNF-SEG-02 | El _refresh token_ viaja en cookie `HttpOnly`, `SameSite=Strict`, `Path=/auth`, `Secure` en perfil prod.                                      |
+| RNF-SEG-03 | _Rate limiting_ por IP en _endpoints_ sensibles (5-20 req/min según _endpoint_) vía Bucket4j.                                                 |
+| RNF-SEG-04 | Cabeceras de seguridad HSTS, CSP, X-Frame-Options, Referrer-Policy y Permissions-Policy enviadas en producción.                               |
+| RNF-SEG-05 | `JWT_SECRET` ≥ 256 bits validado al arranque (perfil prod).                                                                                   |
+| RNF-SEG-06 | CORS _fail-fast_ en perfil prod si la configuración contiene `localhost`/`0.0.0.0`.                                                           |
+| RNF-SEG-07 | Validación de tipo real de imágenes mediante _magic bytes_ (firma binaria), no sólo `Content-Type` declarado.                                 |
+| RNF-SEG-08 | _Account lockout_ tras 5 intentos fallidos consecutivos en 15 minutos.                                                                        |
+| RNF-REN-01 | Las consultas con riesgo de N+1 usan `JOIN FETCH` o proyecciones (`EXISTS`, `@Formula`).                                                      |
+| RNF-REN-02 | Paginación por defecto de 10 elementos en listados grandes.                                                                                   |
+| RNF-COM-01 | El _backend_ corre sobre Java 21 LTS.                                                                                                         |
+| RNF-COM-02 | El _frontend_ es compatible con las dos últimas versiones estables de Chrome, Firefox, Safari y Edge.                                         |
+| RNF-CAL-01 | Cobertura _unit_ del _frontend_ con umbrales bloqueantes (statements ≥ 80%, branches ≥ 60%, functions ≥ 78%, lines ≥ 80%) en `karma.conf.js`. |
+| RNF-CAL-02 | El _backend_ debe alcanzar al menos 150 tests _unit_ + integración verdes en cada _release_.                                                  |
+| RNF-MAN-01 | Separación estricta DTO ↔ entidad JPA. Nunca se exponen entidades en respuestas REST.                                                         |
+| RNF-MAN-02 | Las decisiones arquitectónicas relevantes se registran de forma estructurada con motivación, alternativas y consecuencias (Anexo D).           |
 
-## 4.3. Autenticación y RBAC
+### 3.2.2. Requerimientos de proceso o área de negocio (funcionales)
 
-La autenticación combina dos artefactos:
+| Área                     | Requisito clave                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Autenticación**        | Registro con validación de complejidad de contraseña (8+ caracteres, una mayúscula, un dígito); login con JWT _access_ (15 min) + _refresh_ (24 h) en cookie HttpOnly; _single-flight refresh_ en frontend; recuperación de contraseña por email con token de un solo uso (24 h caducidad).                           |
+| **RBAC**                 | Cinco roles por competición + _flag_ global `esAdminSistema`. Evaluación contextual con `@PreAuthorize` y `RbacService`. JWT incluye lista resumida de competiciones del usuario con su rol.                                                                                                                          |
+| **Competiciones**        | CRUD por administrador de sistema o competición. Cuatro formatos: `LIGA`, `LIGA_IDA_VUELTA`, `PLAYOFF`, `LIGA_PLAYOFF`, `GRUPOS_PLAYOFF`. Cuatro estados (`BORRADOR`, `INSCRIPCION`, `EN_CURSO`, `FINALIZADA`) con transiciones controladas. Visibilidad pública o privada con `codigoInvitacion` único 8 caracteres. |
+| **Equipos y jugadores**  | Creación de equipo otorga rol `MANAGER_EQUIPO` automáticamente. Inscripción en competiciones abiertas. Gestión de plantilla con jugadores registrados o "fantasma" pendientes de vincular. Subida de escudo a Cloudinary.                                                                                             |
+| **Calendario**           | Generación automática según formato. _Round-robin_ del círculo para liga (con descanso para impar), _bracket_ eliminatorio con ronda preliminar para _playoff_, distribución balanceada para grupos. Respeta bloqueos de fecha.                                                                                       |
+| **Eventos y resultados** | Carga de resultado por administrador o árbitro, con eventos por jugador (goles, tarjetas, asistencias). Actualiza clasificación en cascada y emite notificaciones SSE.                                                                                                                                                |
+| **Estadísticas**         | Cada deporte declara sus `TipoEstadistica` configurables. Dos estrategias: lineal (fútbol/baloncesto) y por _sets_ (raqueta).                                                                                                                                                                                         |
+| **Mensajería**           | Conversaciones 1-a-1 entre usuarios autenticados. Persistencia siempre + entrega SSE en tiempo real al destinatario conectado.                                                                                                                                                                                        |
+| **Notificaciones**       | Push SSE de invitaciones, resultados, mensajes nuevos, _tickets_ y recordatorio de partido (23-25 h antes). Histórico consultable, marcar leído, borrar.                                                                                                                                                              |
+| **Tickets de soporte**   | Creación por usuario autenticado. Email automático al admin + SSE in-app. Admin gestiona estados (ABIERTO, EN_PROCESO, RESUELTO, CERRADO) y puede eliminar.                                                                                                                                                           |
+| **Imágenes**             | Subida server-side autenticada a Cloudinary. La `api_secret` nunca abandona el backend. Validación de tipo y magic bytes.                                                                                                                                                                                             |
+| **Administración**       | Panel admin con gestión de usuarios, deportes, tipos de estadística, tickets de soporte y consulta de logs de auditoría.                                                                                                                                                                                              |
+| **Cumplimiento legal**   | Páginas accesibles sin sesión: política de privacidad, aviso legal, términos de uso. _Banner_ informativo de _cookies_. Split de emails legal (`contacto@marionaya.com`) vs operativa (`no-reply@compapptition.com`).                                                                                                 |
 
-- **Access token JWT** firmado con HMAC-SHA512, 15 minutos de vida, almacenado en `localStorage` del cliente. Contiene `sub` (id de usuario), `userId`, `esAdminSistema` y la lista `competiciones` con los roles del usuario en cada competición a la que pertenece.
-- **Refresh token** en cookie *HttpOnly Secure SameSite=Strict Path=/auth*, 7 días de vida, no accesible desde JavaScript. Se usa para emitir nuevos *access tokens* sin pedir credenciales al usuario.
+### 3.2.3. Requerimientos de interfaz gráfica
 
-El cliente usa un *interceptor* con *single-flight*: si varias peticiones reciben 401 simultáneas, sólo una dispara el *refresh* y las demás esperan el resultado, evitando una carrera de tokens.
-
-El **RBAC** opera en dos niveles:
-
-- **Anotación `@PreAuthorize`** en cada *endpoint* del *backend* con expresiones como `@rbacService.isAdminCompeticion(#competicionId, authentication)`.
-- **Guards de Angular** y *signals computed* en el *frontend* que ocultan o deshabilitan acciones que el usuario no puede realizar, sin esperar la respuesta del *backend*.
-
-El *frontend* nunca toma decisiones de seguridad: sólo refleja lo que el *backend* permitirá. La doble capa es ergonomía + defensa, no autoridad.
-
-## 4.4. Defensa en profundidad
-
-La sesión de *Sprint 4* (D34) introdujo un conjunto coordinado de medidas de defensa en profundidad:
-
-- **Bucket4j** para *rate limiting* por IP en los *endpoints* sensibles (login, register, recuperar-password).
-- **Magic-bytes** en la subida de imágenes: se verifica que el contenido del archivo coincida con la cabecera declarada (`image/jpeg`, `image/png`, `image/webp`); cualquier discrepancia se rechaza.
-- **Cabeceras de seguridad**: `Strict-Transport-Security`, `Content-Security-Policy` con `connect-src` y `img-src` explícitos, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- **Sincronización multi-pestaña** de cierre de sesión vía evento `storage` del navegador: si el usuario cierra sesión en una pestaña, todas las demás se cierran a los pocos segundos.
-- **Honeypot anti-bot** en el formulario de registro: un campo oculto por CSS y `aria-hidden` que los humanos no rellenan. Si llega no vacío, el *backend* simula éxito sin crear cuenta (no se le informa al *bot* de que ha sido detectado).
-- **Galería de UI oculta en producción**: la ruta `/_ui` que sirve la galería de componentes para desarrollo se elimina del bundle de producción mediante una construcción condicional.
-
-## 4.5. Justificación del *stack*
-
-| Componente | Elección | Por qué |
-|---|---|---|
-| Lenguaje *backend* | **Java 21** | LTS reciente, *records*, *pattern matching*, *virtual threads* disponibles |
-| Marco *backend* | **Spring Boot 4.0.2** | Estándar industrial; ecosistema maduro de Security, Data, Mail |
-| Persistencia | **MySQL 8** | El hosting ofrece MySQL gestionado en su plan; soporte transaccional suficiente |
-| Imágenes | **Cloudinary** | *Free tier* generoso (25 GB), entrega CDN, transformaciones *on-the-fly* |
-| Correo | **SMTP del hosting** | Mismo proveedor que el *hosting*; remitente con dominio propio sin coste extra |
-| Lenguaje *frontend* | **TypeScript 5.9** | Tipado estático moderno con *narrowing* avanzado |
-| Marco *frontend* | **Angular 21.2 zoneless con signals** | Reactividad estructural, mejor *performance* sin Zone.js |
-| Estilos | **Tailwind 4.2** | Utility-first acelera el desarrollo y reduce SCSS custom |
-| Mapper | **MapStruct 1.6.3** | Mapeo en compilación, sin reflexión, errores en *build* |
-| JWT | **JJWT 0.12.6** | Implementación moderna y bien mantenida |
-| Pruebas | **JUnit 5 + Mockito + AssertJ + Postman/Newman** | Cobertura unitaria + integración externa |
-
-El criterio dominante en la elección no fue novedad por novedad, sino **idoneidad para el contexto académico-profesional**: cada pieza es una herramienta que un ingeniero podría defender en una entrevista técnica sin pestañear.
+| Área              | Requisito                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tema visual**   | Paleta naranja vivo (`#FF7A1A`) sobre fondos oscuros radiales y _hairlines_ a 1 px. Gradientes orientados a sensación de movimiento. Diferenciación nítida respecto a UIs corporativas convencionales.                                                                                                                                                     |
+| **Responsive**    | Adaptación a dispositivos móviles desde 360 px de ancho. _Inputs_ a 16 px para evitar zoom automático en iOS. _Navbar_ fija con _blur_ y _hamburger_ en móvil. Escalas con `clamp()`.                                                                                                                                                                      |
+| **Idioma**        | Locale `es` cableado en el _frontend_ (`LOCALE_ID = 'es'`). Toda la UI en castellano.                                                                                                                                                                                                                                                                      |
+| **Onboarding**    | Manual de usuario público accesible desde el _navbar_ (HTML _standalone_ con tema claro tipo email). Tour guiado opcional (`TourService` + `TourOverlayComponent`) configurable por ruta.                                                                                                                                                                  |
+| **Accesibilidad** | Roles ARIA (`menu`, `menuitem`, `aria-expanded`) en componentes interactivos clave. Navegación por teclado en _dropdowns_ y modales. Contraste compatible con WCAG AA en bloques principales.                                                                                                                                                              |
+| **Componentes**   | Sistema de diseño propio con átomos (avatar, button, icon, spinner, status-dot, tag, etc.), moléculas (page-header, form-field, match-row, search-bar, toast-host, confirm-dialog) y organismos (competition-card, team-card, invitation-card, data-table, calendar-strip, cookie-banner, image-upload, notification-bell, playoff-bracket, tour-overlay). |
 
 ---
 
-# 5. Metodología de desarrollo IA-céntrico
+# 4. Fases de desarrollo
 
-> *Este capítulo es el central de la tesis. Documenta la metodología con la que se ha construido la aplicación, justifica las decisiones de diseño del propio sistema multiagente y aporta métricas reales de la ejecución.*
+## 4.1. Fases del proyecto
 
-## 5.1. Visión general del sistema
+El desarrollo se organizó en **cinco fases**, cada una correspondiente a una agrupación temática de Sprints reales del proyecto. La trazabilidad detallada Sprint → decisión → cierre se consolida en el [Anexo D](#anexo-d-decisiones-d01d45-registro-completo) (decisiones D01..D45).
 
-El desarrollo de Compapption se ha realizado íntegramente sobre **Claude Code** (la CLI oficial de Anthropic), con una capa de orquestación personalizada construida durante el propio proyecto. El sistema combina cinco elementos que se discuten en las secciones siguientes:
+### 4.1.1. Fase 1: Setup, modelo de dominio y autenticación (Sprints 0-1)
 
-1. Un **catálogo de agentes especializados** (`.claude/agents/`) que cubren los roles habituales de un equipo: desarrollo, arquitectura, revisión, seguridad, documentación.
-2. Un **subsistema de memoria persistente entre sesiones** (`docs/contexto/`, `docs/logs/`) con tres niveles: estado actual, historial de decisiones y log granular de sesiones.
-3. Un conjunto de **skills** y **comandos slash** (`.claude/skills/`, `.claude/commands/`) que reducen a un solo *prompt* las operaciones recurrentes.
-4. Un cuerpo de **reglas vinculantes** (`.claude/rules/`) que constituye el contrato entre autor y agentes y que evoluciona con el proyecto.
-5. Un **bucle de auditorías recurrentes** (`docs/auditorias/`) que sustituye la revisión por pares como fuente principal de calidad.
+Establecimiento del esqueleto del proyecto: configuración de Spring Boot 4 con Java 21, integración MapStruct, Lombok, Spring Security, JWT, conexión MySQL, primer pase del modelo de dominio (entidades centrales: `Usuario`, `Rol`, `Competicion`, `Equipo`, `Jugador`, `Evento`). Implementación del flujo de autenticación completo con JWT + _refresh token_ en cookie HttpOnly y RBAC contextual con `@PreAuthorize` y `RbacService`. Cierre del Sprint 0 (RBAC bloqueantes detectados por auditoría inicial) y Sprint 1 (`Auth hardening`: rotación de _refresh_, _single-flight_ en frontend, lockout tras 5 fallos).
 
-El argumento defendido en este capítulo es que **estos cinco elementos, combinados, permiten a una sola persona mantener un proyecto profesional con la disciplina y calidad de un equipo pequeño**.
+### 4.1.2. Fase 2: Frontend funcional inicial y reset (Sprints 2-3)
 
-## 5.2. Arquitectura del sistema multiagente
+Primera implementación del _frontend_ con un enfoque tradicional (NgModule + RxJS) que se descarta en una decisión registrada (D14 → D15) por excesiva complejidad para el alcance. Reset y adopción del **prototipo Claude Design** con arquitectura desacoplada basada en _signals_ y servicios 1-a-1 con controllers del backend (D17). Implementación de las features funcionales principales: dashboard, competiciones, equipos, jugadores, eventos, calendario, invitaciones, perfil. Sprint 2 cubre además el primer _hardening_ de producción (perfil `prod`, eliminación de devtools en el JAR, _fail-fast_ de CORS si los origins contienen `localhost`).
 
-El catálogo de agentes desplegados en `.claude/agents/` al cierre de la sesión S026 incluye:
+### 4.1.3. Fase 3: Funcionalidades de comunicación e imágenes (Sprints 3-4)
 
-- **`spring-dev`** — implementación de *features* en el *backend* siguiendo los patrones establecidos del proyecto (Spring Boot 4, MapStruct, Lombok, RBAC con `@PreAuthorize`). Verifica compilación con `mvn clean compile` al terminar.
-- **`angular-dev`** — implementación en el *frontend* siguiendo el patrón estándalone + signals.
-- **`spring-architect`** — auditor *senior* de arquitectura *backend*: Spring Boot, JPA, antipatrones, código limpio. Solo lectura, genera informe en `docs/auditorias/`.
-- **`angular-architect`** — equivalente para *frontend*.
-- **`security-auditor`** — auditor *red-team* del *backend*: OWASP Top 10, JWT, IDOR, exposición de DTOs, *secrets*, validación insuficiente.
-- **`security-auditor-front`** — auditor *red-team* *client-side*: bypass de *guards*, *leaks* en *interceptors*, XSS por sanitización rota, *open redirects*, fugas en *bundle*, *token storage hygiene*.
-- **`code-reviewer`** — revisor de calidad de código (bugs, antipatrones, lógica de negocio). Distinto de los *architect* en que no audita el modelo, sino la implementación.
-- **`postman-tester`** — ejecutor de tests Newman/Postman.
-- **`angular-tester`** — ejecutor y generador de tests Angular.
-- **`context-manager`** — actualiza `CONTEXTO.md`, `DECISIONES.md` y `session-log.md` al cierre de cada sesión.
-- **`guide-reader`** — explorador del repositorio guía (`proyecto-tfg`) para responder preguntas sobre decisiones, planes y agentes.
-- **`real-checker`** *(deprecated D20)* — auditor que comparaba estado del repo guía con el real. Quedó obsoleto cuando se unificó la fuente de verdad en el repositorio real.
+Mensajería 1-a-1 con persistencia siempre y entrega en vivo vía SSE (D18). Notificaciones push SSE para invitaciones, resultados, mensajes y recordatorios de partido. Migración del almacenamiento de imágenes desde `byte[]` BLOB en MySQL hacia Cloudinary con _upload_ server-side autenticado (D19): la `api_secret` nunca abandona el backend, los bytes de la imagen se validan con _magic bytes_ en el camino. Refactor del modelo de equipo (`GESTIONADO/ESTANDAR` → `público/privado` con `codigoInvitacion` único de 8 caracteres, D22-D23). Sprint 4 concentra la **defensa en profundidad** (D34): _rate limiting_ con Bucket4j, _account lockout_, política de _password_, _magic-bytes_ en uploads, cabeceras HSTS/CSP/X-Frame-Options/Referrer-Policy en perfil prod, sincronización multi-pestaña al cerrar sesión y _honeypot_ anti-bot en el formulario de registro.
 
-A esto se añaden los agentes integrados de Claude Code: `Plan` (planificación de implementación), `Explore` (búsqueda en el código), `general-purpose` (tareas no especializadas).
+### 4.1.4. Fase 4: Sistema de tickets, RGPD y notificación de partidos (Sprints 5-6)
 
-**Patrón de coreografía adoptado.** El agente principal de la sesión es el conversacional de Claude Code, que delega en *subagents* especializados cuando la tarea lo requiere. La delegación es explícita y parametrizada: cada llamada a un *subagent* incluye un *prompt* autocontenido con el contexto necesario, y el *subagent* devuelve un resultado sintetizado al agente principal. No hay paso de mensajes entre *subagents*: el grafo es siempre estrella, con el agente principal en el centro.
+Adelantamiento del sistema de **tickets de soporte in-app** desde 0.0.2 a 0.0.1 (D37): `Ticket` + `EstadoTicket` + DTOs + `TicketService` + `TicketController` con CRUD por usuario, gestión por administrador (cambio de estado, eliminación), email automático al admin al crearse y notificación in-app SSE al autor cuando cambia el estado. Implementación del **recordatorio de partido híbrido** (D36): _scheduler_ automático 23-25 h antes y _endpoint_ manual de "forzar envío". Cumplimiento legal RGPD/LSSI completo: páginas Privacidad / Aviso Legal / Términos accesibles sin sesión, _banner_ de _cookies_ informativo, split de emails legal vs operativa centralizado en `core/config/contact.ts` (D38). Manual de usuario reescrito como HTML _standalone_ con tema claro, integrado al _navbar_. Sprint 6 ampliado (D40): elevación de la cobertura de tests del _frontend_ a Tier 1+2+3 con _threshold_ bloqueante (219 tests) más suite _end-to-end_ con Playwright + Mailpit + base de datos de test (14 tests, 3 _skipped_ esperando _helpers_ de _seed_ para 0.0.2). Manual técnico apoyado en Javadoc y Compodoc autogenerados.
 
-Esta decisión —estrella en lugar de cadena— es deliberada. Una cadena de agentes (donde el resultado de A se pasa directo a B) es más expresiva pero también más frágil: un error en A se propaga sin oportunidad de inspección humana. La estrella mantiene al agente principal como única autoridad de coordinación y permite al usuario interrumpir, redirigir o supervisar sin tener que entender el estado interno de cada *subagent*.
+### 4.1.5. Fase 5: Pre-deploy, plantilla CFGS y entrega (Sprints 6+ y planificación final)
 
-## 5.3. Gestión de memoria y contexto entre sesiones
+Cuatro auditorías originales (arquitectura _backend_, arquitectura _frontend_, seguridad _backend_, seguridad _frontend_) más nueve re-auditorías post-Sprint, todas con veredicto verde al cierre. Limpieza de seis _endpoints_ sin uso identificados por la auditoría A4 (P0.4). Magic bytes en validación de upload de imágenes (D42, defense in depth contra _Content-Type spoofing_). Elección definitiva del patrón de subida a Cloudinary: _server-side authenticated upload_ (D43), con la migración natural a _signed direct upload_ documentada como línea futura. Configuración de la base de datos de producción separada de la de desarrollo: dos `.env` (`.env` para _dev_ y `.env.prod` para _prod_), con perfil Spring `prod` cargando el segundo y sobrescribiendo `ddl-auto=validate`, CORS _fail-fast_ y _headers_ de seguridad. _Backend_ desplegado en Railway plan _hobby_ con auto-deploy desde `git push` a `main`; _frontend_ desplegado en Hostinger como _bundle_ estático con `.htaccess` para _fallback_ SPA, cabeceras de cache y seguridad. Cierre editorial de la memoria (D44) y adaptación a la plantilla obligatoria del centro (esta versión).
 
-Uno de los problemas centrales del desarrollo asistido por IA es que la **ventana de contexto del modelo es finita y la sesión es efímera**. Si no se diseña una estrategia de memoria, cada sesión empieza desde cero, repitiendo decisiones ya tomadas, olvidando convenciones acordadas, y forzando al humano a re-explicar todo. Compapption resuelve este problema con un **subsistema de memoria persistente de tres niveles** que vive en el repositorio `proyecto-tfg`.
+### Metodología de desarrollo IA-céntrica (transversal a las cinco fases)
 
-### 5.3.1. Nivel 1: estado actual (`CONTEXTO.md`)
+Esta subsección describe el sistema metodológico aplicado a lo largo de las cinco fases. No es una fase aparte, sino el método con el que se ejecutaron todas. Constituye el aporte diferencial del proyecto.
 
-Documento de **≤80 líneas** que se carga al inicio de cada sesión. Contiene:
+#### Visión general
 
-- Fase actual del proyecto.
-- Trabajo realizado en sprints recientes.
-- Pendiente inmediato.
-- Contexto técnico relevante (*stack*, decisiones activas).
-- Las cinco decisiones más recientes.
-- Punteros a documentos clave.
+El proyecto se construye con un **sistema multiagente coreografiado sobre Claude Code** (Anthropic), con tres pilares operativos:
 
-La restricción de ≤80 líneas es un parámetro deliberado: lo suficiente para reconstruir el estado del proyecto, lo bastante corto para no consumir presupuesto de contexto. El valor concreto se ajustó iterativamente; valores más bajos (40 líneas) perdían contexto crítico, valores más altos (150 líneas) saturaban innecesariamente.
+1. **Memoria persistente entre sesiones** — un breve resumen de estado (≤ 80 líneas) que se lee al inicio de cada sesión, un registro _append-only_ con cada decisión arquitectónica relevante (motivación, alternativas evaluadas y consecuencias) y un _log_ de sesiones con métricas. La memoria humana del autor delega a estos artefactos lo que un equipo grande mantendría en _issue trackers_ y _wikis_.
+2. **Gobernanza por reglas vinculantes** — un fichero raíz `CLAUDE.md` y reglas en `.claude/rules/` (`golden-rule.md`, `domain-knowledge.md`, `uiux-criteria.md`) que establecen restricciones que el sistema respeta sin necesidad de repetirlas en cada _prompt_.
+3. **Agentes especializados con permisos acotados** — cada agente tiene un _prompt_ específico y un conjunto restringido de herramientas. Hay tres agentes con función de diseño y arquitectura (`spring-architect` y `angular-architect`, que actúan tanto en diseño previo como en auditoría posterior, más `ui-designer` para el _design system_), tres agentes implementadores (`spring-dev`, `angular-dev`, `angular-tester`), un agente revisor (`code-reviewer`), tres agentes auditores (`security-auditor` y `security-auditor-front` para OWASP _backend_/_frontend_, más `real-checker` para verificar completitud frente al planning) y tres de utilidad (`context-manager`, `guide-reader`, `postman-tester`). Trece agentes vigentes en total.
 
-### 5.3.2. Nivel 2: historial de decisiones (`DECISIONES.md`)
+#### Arquitectura de coreografía
 
-Listado cronológico de decisiones estratégicas con identificador correlativo (D01, D02, ..., D38, ...). Cada decisión registra:
+El orquestador (el autor + Claude Code) dispara **comandos _slash_** específicos según la fase del ciclo del código. El sistema real utilizado durante el desarrollo cuenta con diez comandos vigentes:
 
-- Identificador y fecha.
-- Título descriptivo.
-- Contexto (qué motivó la decisión).
-- Decisión tomada.
-- Alternativas consideradas y por qué se descartaron.
+- **Planificación e implementación** — `/plan-feature` para diseñar una nueva _feature_ consultando el estado del proyecto (genera un plan estructurado que se entrega al agente implementador) y `/gen-crud` para generar el _boilerplate_ completo CRUD de una entidad nueva (entity + DTO Simple + DTO Detalle + request + mapper + service + controller). La implementación posterior la ejecutan los agentes `spring-dev` o `angular-dev`, que escriben el código y sus tests en una sola pasada.
+- **Auditoría** — `/audit-spring`, `/audit-angular`, `/audit-security`, `/audit-security-front` para auditorías de cierre de Sprint, cada una con su agente especializado. Cada comando produce un informe en `docs/auditorias/` con hallazgos numerados por categoría (T-N para arquitectura _backend_, A-N para arquitectura _frontend_, S-N para seguridad _backend_, SF-N para seguridad _frontend_).
+- **Ejecución y estado** — `/run-tests` para ejecutar la colección Postman con Newman, `/check-status` para auditar el estado real del proyecto frente al planning, y `/save-context` para cerrar una sesión productiva actualizando la memoria persistente.
 
-`DECISIONES.md` no se carga por defecto en cada sesión —sería demasiado largo—, pero los agentes pueden consultarlo bajo demanda cuando una conversación toca un tema previamente decidido. Es la memoria de largo plazo del proyecto.
+La separación entre agentes que **escriben** código (`spring-dev`, `angular-dev`, `angular-tester`) y agentes que lo **auditan** (`security-auditor`, `security-auditor-front`, `real-checker`, más los _architects_ que actúan también como auditores de arquitectura `angular-architect` y `spring-architect`) es estructural: prompts distintos, permisos distintos (los auditores son sólo-lectura), invocación desacoplada del flujo de desarrollo. El rastro de cada hallazgo y su cierre vive en disco (informes en `docs/auditorias/`, decisiones en el registro estructurado, planes en `docs/planes/`), no en historiales de chat efímeros.
 
-### 5.3.3. Nivel 3: log granular (`session-log.md`)
+La versión refactorizada del sistema publicada en el repositorio público formaliza estos _handoffs_ con plantillas explícitas (`spec.template.md`, `implementation.template.md`, `review.template.md`) y comandos canónicos `/design-feature`, `/implement-feature`, `/review-feature`. Esa formalización es posterior al desarrollo del producto y se ofrece como _framework_ reusable.
 
-Cada sesión productiva queda registrada con: fecha, hora de inicio y cierre, duración, tareas completadas, contexto actualizado, decisiones nuevas registradas. El log permite reconstruir métricas reales del proyecto (§5.8).
+#### Auditorías como bucle de calidad
 
-### 5.3.4. Patrón "task-aware pointer"
+Las auditorías son la pieza menos intuitiva pero más sustantiva del sistema. La separación de roles entre el agente que **escribe** el código (`spring-dev`, `angular-dev`) y el agente que lo **audita** (`spring-architect` y `angular-architect` para arquitectura, `security-auditor` y `security-auditor-front` para seguridad OWASP, `real-checker` para completitud frente al planning) es **estructural**: _prompts_ distintos, permisos distintos (los auditores son sólo lectura), invocación desacoplada del flujo de desarrollo. El auditor **no sabe que el código lo escribió otro agente del mismo sistema** — opera como un revisor externo a la implementación.
 
-La estrategia que combina los tres niveles es una aplicación concreta del patrón **`Task-aware-pointer`** del autor: cargar al inicio el mínimo necesario (CONTEXTO.md) y consultar el resto bajo demanda según la tarea actual. La alternativa —cargar todo al inicio— es inviable: un proyecto con 38 decisiones y 26 sesiones no cabría en la ventana de contexto sin desplazar el código mismo.
+Esta separación no es nominal. Las auditorías de este proyecto detectaron problemas reales que el desarrollo agéntico no había identificado: una _re-auditoría_ de seguridad detectó que la variable `JWT_SECRET` podía quedar registrada en un fichero `.env` versionado en repositorios privados, lo que motivó redacción inmediata del informe y rotación diferida de la credencial al despliegue _beta_; una auditoría posterior de arquitectura _frontend_ señaló un _helper_ HTTP de reintentos implementado pero no aplicado en los consumidores donde habría aportado robustez. Los agentes auditores operan como revisores externos: leen el código tal cual está en disco, sin acceso al historial de _prompts_ ni a las decisiones previas del implementador. Son hallazgos exactamente del tipo que un revisor riguroso señala y un revisor complaciente esconde.
 
-## 5.4. Gobernanza por reglas vinculantes
+#### Métricas de la propia ejecución
 
-El subdirectorio `.claude/rules/` contiene los archivos que constituyen el **contrato entre el autor y los agentes**: lo que se puede hacer, lo que no se puede hacer, y lo que requiere autorización previa.
+El log de sesiones registra cifras agregadas que ilustran el orden de magnitud del esfuerzo:
 
-La regla más significativa de toda la historia del proyecto es la conocida internamente como "regla de oro", recogida en `.claude/rules/golden-rule.md`. Su evolución resume el aprendizaje del sistema:
+| Métrica                                                                    | Valor                                           |
+| -------------------------------------------------------------------------- | ----------------------------------------------- |
+| Sesiones de trabajo                                                        | 30 (S001..S030)                                 |
+| Tiempo activo total                                                        | ≈ 90 horas                                      |
+| Decisiones registradas                                                     | 45 (D01..D45)                                   |
+| Auditorías ejecutadas                                                      | 13 (4 originales + 9 re-auditorías post-Sprint) |
+| Líneas de código _backend_ de producción (Java, sin tests)                 | 19 619                                          |
+| Líneas de código _frontend_ de producción (TypeScript + HTML + SCSS)       | 24 899                                          |
+| **Total líneas de código de producción**                                   | **44 518**                                      |
+| Tests _backend_ verdes                                                     | 200 / 200                                       |
+| Tests _frontend unit_ verdes                                               | 219 / 219                                       |
+| Tests _frontend_ _end-to-end_                                              | 14 / 14 ejecutables                             |
 
-1. **D01..D19 (estricta).** Los agentes podían leer el código real (`compapptition/api`, `compapptition/front-web`) pero **nunca escribir** en él. Toda nueva implementación ocurría primero en el repositorio guía (`proyecto-tfg/backend/`, `proyecto-tfg/frontend/`) y se "portaba" al real con un agente específico (`/adapt-to-real`). El motivo era la **trazabilidad**: cualquier cambio pasaba por una doble validación humana antes de entrar al repositorio real.
-2. **D19 (relajación parcial).** Tras semanas de fricción operativa (cada cambio implicaba esfuerzo de portabilidad doble), la regla se relajó: los agentes podían escribir directamente en el real, pero seguían existiendo los repositorios duplicados.
-3. **D20 (eliminación).** El repositorio guía se vacía de código. El código sólo vive en el real. La guía conserva docs, agentes, decisiones y planes. La trazabilidad se garantiza ahora por `git log` y `DECISIONES.md`, no por duplicación.
+Comparado con las estimaciones clásicas de esfuerzo para proyectos de _scope_ equivalente, esta entrega supone una reducción significativa del tiempo total de desarrollo respecto a lo que tradicionalmente requeriría coordinación entre varios miembros de un equipo durante varios meses. La cuantificación precisa del factor de mejora exigiría una metodología comparativa formal (réplicas con equipos de control, métricas de productividad estandarizadas y sectores comparables) que excede el alcance de un caso de estudio único; aquí se aporta evidencia cualitativa y un proceso reproducible que invitan a esa replicación.
 
-Esta evolución es ilustrativa: una regla excesivamente conservadora puede generar más fricción que la que evita. La gobernanza es viva, no un código moral inmutable.
+#### Defensa de la densidad de código
 
-Otras reglas activas:
+El volumen de **44 518 líneas de código de producción** es alto frente a un TFG medio (5 000 – 15 000 LoC) y puede generar la pregunta legítima de si refleja sobreingeniería. Para responder con rigor, la métrica relevante no es el total absoluto sino la **densidad por unidad funcional**:
 
-- Convenciones de código por proyecto (Spring Boot patterns, Angular standalone+signals, MapStruct, Lombok).
-- Política de tests: añadir tests unitarios al cubrir nueva funcionalidad de servicio o mapper; los controllers se cubren en Postman.
-- Política de auditorías: ejecutar las cuatro auditorías originales tras hitos significativos y re-auditar tras cada Sprint.
+| Métrica de densidad                                                 |        Valor | Veredicto |
+| ------------------------------------------------------------------- | -----------: | :-------: |
+| LoC por _endpoint_ REST (_backend_)                                 |      **187** | cuartil eficiente (referencia Spring Boot bien optimizado: 150 – 250) |
+| LoC por entidad _full-stack_ (entity + DTOs + mapper + repo + service + controller) |      **853** | dentro del modelo teórico (~ 855 LoC) |
+| LoC por página completa Angular (TS + HTML + SCSS)                  |      **830** | rango sano de SPA con _design system_ propio (500 – 1 000) |
+| LoC de TypeScript puro por página _frontend_                        |      **247** | lógica compacta (uso de _signals_ + servicios extraídos + control flow nativo) |
 
-## 5.5. *Skills* y comandos slash
+El _backend_ se sitúa en el **cuartil bajo del rango "bien optimizado"** de Spring Boot, gracias al uso correcto de Lombok (evita ~30 % de _boilerplate_ de _getters_/_setters_) y MapStruct (los _mappers_ se generan en _compile-time_ sin contaminar el código fuente). El _frontend_ se mantiene en el rango sano de una SPA con _design system_ propio: la lógica TypeScript es muy compacta (247 LoC por página) y el peso adicional viene del SCSS (8 211 LoC en total), justificado por una identidad visual diferenciada y deliberada (paleta naranja vivo, gradientes radiales, _glow-cards_, _hairlines_ a 1 px) en lugar de tirar de Material o Tailwind y obtener un _look_ genérico.
 
-`.claude/skills/` y `.claude/commands/` contienen operaciones recurrentes empaquetadas para invocarse con un único comando. Las más usadas:
+El volumen total refleja la **ambición funcional del producto** y no acumulación de _boilerplate_ prescindible. Las 18 capacidades implementadas (RBAC contextual con cinco roles por competición, _Server-Sent Events_, mensajería 1-a-1 persistente, _tickets_ de soporte _in-app_, _magic-bytes upload_ a Cloudinary, _design system_ propio con 25 componentes _shared_, tres perfiles de despliegue, panel admin completo con cinco CRUDs, etc.) suman, cada una entre 500 y 3 000 LoC entre _backend_ y _frontend_, hasta los 44 518 LoC totales.
 
-- **`/save-context`** — al final de una sesión productiva, dispara al `context-manager` para que actualice `CONTEXTO.md`, registre decisiones nuevas y cierre la entrada de `session-log.md`.
-- **`/check-status`** — invoca al `real-checker` (modo audit-only desde D20) para reportar progreso del proyecto real respecto al planning.
-- **`/run-tests`** — invoca al `postman-tester` con la colección Newman.
-- **`/plan-feature`** — invoca al agente `Plan` con contexto del proyecto para generar un plan estructurado de implementación.
-- **`/audit-spring`, `/audit-angular`, `/audit-security`, `/audit-security-front`** — disparan los auditores especializados.
-- **`/gen-crud`** *(deprecated tras D20)* — generaba el *boilerplate* completo de un CRUD en el repositorio guía. Se retiró cuando dejó de tener sentido la duplicación guía/real.
+Un único punto a vigilar: la capa _repository_ tiene densidad ligeramente superior al benchmark (114 LoC por entidad frente a las 50 – 80 esperables). Refleja queries optimizadas con `JOIN FETCH` para evitar N+1 en clasificaciones, estadísticas y _bracket_, junto con proyecciones DTO directas para listados de alto tráfico. Algunas podrían refactorizarse a `Specification` o `Criteria API` para reducir LoC, pero se priorizó la legibilidad de la consulta sobre la compacidad del repositorio.
 
-El valor de los *skills* no es técnico —cualquiera podría escribir esos *prompts* a mano— sino **cognitivo**: reducen la fricción de hacer lo correcto. Si "actualizar el contexto" es un comando único, ocurre todos los días; si es una serie de pasos a recordar, ocurre una vez al mes.
+El análisis detallado con conteos por capa, comparativa contra _benchmarks_ y comando de auditoría reproducible está en el documento `2026-05-11-densidad-codigo.md` del repositorio interno del autor.
 
-## 5.6. Auditorías recurrentes como bucle de calidad
+## 4.2. Planificación
 
-El sustituto principal de la "revisión por pares humana" en este TFG es el **bucle de auditorías recurrentes**. La cadencia es:
+El proyecto se desarrolló entre febrero y mayo de 2026, distribuido en **30 sesiones de trabajo** identificadas (S001..S030) con duración media de unas 3 horas y picos de 5-8 horas en sesiones largas (S016, S024, S028, S030). El cronograma real, registrado sesión a sesión, muestra:
 
-1. **Cuatro auditorías originales** al cierre de la fase F9 ampliada: arquitectura *backend*, arquitectura *frontend*, seguridad *backend*, seguridad *frontend*. Las ejecutan agentes auditores especializados (`spring-auditor`, `angular-auditor`, `security-auditor`, `security-auditor-front`) con permisos de solo lectura, *prompts* y reglas de evaluación distintas a las de los agentes implementadores (`spring-dev`, `angular-dev`), e invocación desacoplada del flujo de desarrollo. Cada una genera un informe en `docs/auditorias/` con hallazgos clasificados por severidad (crítico, alto, medio, bajo).
-2. **Sprints de remediación** que cierran los hallazgos críticos y altos, con identificadores trazables (Sprint 0 al Sprint 5).
-3. **Re-auditorías post-Sprint** para verificar que los hallazgos quedan cerrados sin introducir regresiones.
-4. **Decisión de diferir** explícitamente los hallazgos no resueltos (con identificador, justificación y fecha objetivo).
+- **Febrero – inicio marzo 2026**: setup técnico y modelado del dominio (Sprint 0-1).
+- **Marzo – mediados abril 2026**: implementación funcional inicial del frontend, ciclo descartado y reset, adopción del prototipo Claude Design (D14/D15/D17). Inestabilidad de calendario por requerimientos paralelos del autor (formación interna y proyectos profesionales).
+- **Mediados abril – principios mayo 2026**: ráfaga intensa de implementación funcional (F2-F8: layout + auth + competiciones + equipos + jugadores + eventos + calendario + invitaciones + perfil + admin) y fase de pulido F9 (D18 mensajería + SSE, D19 Cloudinary), seguida de auditorías y ciclos de remediación (Sprints 0-5 con re-auditorías).
+- **Mayo 2026**: Sprint 6 ampliado (cobertura de tests + suite E2E + manual técnico, D40), tickets de soporte (D37), notificación de partido (D36), cierre editorial de la memoria (D44), preparación de despliegue (Railway backend, Hostinger frontend) y entrega.
 
-Al cierre de la sesión S026 el conjunto de auditorías incluye 13 informes en `docs/auditorias/`: las 4 originales más 9 re-auditorías por Sprint. **Todas en veredicto verde** salvo elementos diferidos a la *roadmap* post-defensa, que están documentados en el plan canónico.
+La planificación seguida no es una _Gantt_ clásica con dependencias estáticas: cada sesión cierra ejecutando el comando `/save-context`, que actualiza la memoria de estado con la situación real del proyecto, los próximos pasos y eventuales decisiones nuevas; la siguiente sesión arranca leyendo ese resumen, lo que reduce drásticamente el tiempo de re-encuadre y permite ajustar el plan a la realidad descubierta en cada Sprint.
 
-Auditar la propia metodología: una de las re-auditorías de seguridad (post-S1) detectó un fallo crítico en la rotación de tokens que el desarrollo agéntico no había identificado durante la implementación. Esto justifica empíricamente el bucle: **el mismo sistema que escribe el código no es buen juez de su seguridad; el juicio adecuado lo da otro agente con prompt distinto y enfoque adversarial**.
+## 4.3. Presupuesto
 
-## 5.7. Decisiones (D01..D38+) como traza completa
+Estimación de coste total del proyecto si se hubiera realizado bajo modelo profesional. Las cifras se redondean al euro; la tarifa horaria asume el valor de mercado para un perfil junior con CFGS DAM en el momento del proyecto.
 
-`DECISIONES.md` es la documentación primaria del proyecto. A diferencia del *commit log* —que cuenta el qué—, las decisiones cuentan el **por qué**. Un revisor que entre en frío puede reconstruir el razonamiento detrás de cualquier elección sin abrir un *issue tracker*.
+### Coste de desarrollo (no facturado al ser proyecto académico)
 
-Decisiones particularmente representativas:
+| Concepto                                                        |  Horas | Tarifa |     Importe |
+| --------------------------------------------------------------- | -----: | -----: | ----------: |
+| Análisis, diseño y arquitectura                                 |     18 | 28 €/h |       504 € |
+| Desarrollo _backend_ (entidades, servicios, controllers, tests) |     32 | 28 €/h |       896 € |
+| Desarrollo _frontend_ (features, componentes shared, tests)     |     28 | 28 €/h |       784 € |
+| Auditorías y _hardening_ (Sprints 0-5)                          |      6 | 28 €/h |       168 € |
+| Documentación (memoria, manual técnico, manual usuario)         |      6 | 28 €/h |       168 € |
+| **Total desarrollo año 1**                                      | **90** |        | **2 520 €** |
 
-- **D17.** Adopción del repo guía vs real (revertida por D20).
-- **D18.** F9 ampliado con mensajería 1-a-1 y notificaciones SSE.
-- **D19.** Imágenes vía Cloudinary con *signed upload*, sustituyendo `byte[]` previo.
-- **D29..D35.** Sprints 0-5 con hallazgos por *bloqueante crítico*, *seguridad atómica*, *rendimiento N+1*, *defensa en profundidad*, *calidad código*.
-- **D31.** Rotación de credenciales tras descubrir que un informe de auditoría inicial las contenía hardcoded; implementa la redacción retroactiva.
-- **D36.** Notificación automática de partidos (24h antes) con *fallback* manual.
-- **D37.** Sistema de tickets in-app adelantado a la versión 0.0.1.
-- **D38.** Separación de buzones legal vs operativa centralizada en una constante TypeScript.
+### Coste operativo recurrente (infraestructura)
 
-Cada decisión es una unidad de coherencia: si más adelante el equipo (o el autor en una sesión futura, o un agente) cuestiona una elección, el contexto de la decisión está disponible para retomar el debate con conocimiento, no desde cero.
+| Servicio                                             | Plan      | Coste mensual | Coste anual |
+| ---------------------------------------------------- | --------- | ------------: | ----------: |
+| Hosting compartido Hostinger (frontend + email + BD) | Premium   |           5 € |        60 € |
+| Railway _hobby_ (backend Java)                       | Hobby     |           5 € |        60 € |
+| Cloudinary (CDN imágenes)                            | Free tier |           0 € |         0 € |
+| Dominio compapptition.com (`.com`)                   | Anual     |             — |        12 € |
+| **Total infraestructura año 1**                      |           |      **10 €** |   **132 €** |
 
-## 5.8. Métricas reales de ejecución
+### Coste de mantenimiento estimado (post-deploy)
 
-Datos extraídos del `session-log.md` y del repositorio al cierre de S026:
+| Concepto                               | Horas/mes | Tarifa | Importe año |
+| -------------------------------------- | --------: | -----: | ----------: |
+| Soporte usuarios + atención de tickets |         3 | 28 €/h |     1 008 € |
+| Pequeñas correcciones (bug fixes)      |         2 | 28 €/h |       672 € |
+| **Total mantenimiento año 1**          |     **5** |        | **1 680 €** |
 
-| Métrica | Valor |
-|---|---|
-| Sesiones productivas registradas | 26 |
-| Duración media por sesión | ≈175 min |
-| Decisiones estratégicas registradas | 40 (D01..D41 con hueco intencional en D39) |
-| Auditorías ejecutadas | 13 (4 originales + 8 post-Sprint + 1 análisis A4 endpoints) |
-| Sprints de remediación | 6 (S0..S5) + Sprint 6 ampliado (tests + manual técnico) |
-| *Hotfixes* documentados | 8 |
-| Tests JUnit en *backend* | 200 (200/200 verdes, post P0.4 + magic-bytes) |
-| Tests unit *frontend* (Karma + Jasmine) | 219 (219/219 verdes, *coverage threshold* bloqueante 80/60/78/80) |
-| Tests E2E (Playwright + Mailpit + BD test) | 14 ejecutables / 17 totales (3 *skipped* a la espera de *seed helpers* 0.0.2) |
-| Tests Postman | 107 (113 originales − 6 retirados en P0.4) |
-| Endpoints REST | 113 (105 vigentes + 8 reservados-0.0.2; 6 retirados pre-deploy en P0.4) |
-| Entidades JPA | 24 |
-| Migraciones SQL | 6 (002..006 + 001 inicial) |
-| Líneas de código en `compapptition/api` | 19 539 (`src/main/java`) + 5 877 (`src/test/java`) = 25 416 LoC Java |
-| Líneas de código en `compapptition/front-web` | 11 346 (`src` `.ts/.html/.scss`) + 3 061 (`*.spec.ts`) + 658 (`e2e`) = 15 065 LoC TS/HTML/SCSS |
+### Total coste de propiedad (TCO) año 1
 
-La interpretación de estas métricas, comparadas con un proyecto de scope equivalente desarrollado por un equipo humano clásico, está en §9.2.
+| Bloque                     |     Importe |
+| -------------------------- | ----------: |
+| Desarrollo inicial         |     2 520 € |
+| Infraestructura recurrente |       132 € |
+| Mantenimiento              |     1 680 € |
+| **TCO año 1**              | **4 332 €** |
 
-## 5.9. Limitaciones detectadas y mitigaciones
+### Modelo de ingresos en versión 0.0.1
 
-El método tiene límites bien identificados durante la ejecución:
+La versión actual es **beta privada gratuita**. No se cobra a usuarios. Los ingresos son nulos por diseño. Si en una versión futura el producto se monetiza, las opciones razonables serían: (a) suscripción del organizador de competición (~5 €/mes por competición activa, con primer torneo gratis), o (b) modelo _freemium_ con límites de equipos por competición y _tier_ premium para competiciones grandes. Cualquier monetización requiere registro como autónomo y emisión de facturas, lo que excede el alcance académico actual.
 
-- **Drift entre sesiones.** Sin la disciplina del nivel 1 de memoria, los agentes proponen soluciones inconsistentes entre sesiones. Mitigación: `CONTEXTO.md` y la disciplina de cargarlo siempre al inicio.
-- **Sobre-ingeniería.** Los agentes generales tienden a añadir capas, abstracciones, *factories*, *handlers* que no estaban en la *especificación*. Mitigación: *prompts* explícitos pidiendo simplicidad y revisión humana del *diff* antes de aceptar.
-- **Alucinaciones de API.** Los agentes pueden inventar métodos o anotaciones que no existen. Mitigación: ejecutar `mvn clean compile` y `npm run build` tras cada cambio significativo, no esperar a final de sprint.
-- **Estimaciones humanas no aplican.** Con desarrollo agéntico bien orquestado, las estimaciones humanas tradicionales (1 día = 8 h) son típicamente 3-5× excesivas. El autor calibra estimaciones específicas para su flujo agéntico.
-- **Dependencia operativa de un servicio externo.** Si la API de Anthropic está caída, el desarrollo se detiene. Mitigación documental: la metodología es replicable con cualquier modelo capaz, no exclusiva de Claude.
+## 4.4. Entorno de trabajo (tecnologías de desarrollo y herramientas)
+
+| Categoría                  | Herramientas                                                                                                                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Lenguajes**              | Java 21 LTS, TypeScript 5.9, SQL (MySQL 8 dialect)                                                                                                                                                                                                                 |
+| **Frameworks backend**     | Spring Boot 4.0.2, Spring Security, Spring Data JPA, Spring Mail, Spring Validation                                                                                                                                                                                |
+| **Librerías backend**      | MapStruct 1.6.3 (mapeo DTO ↔ entidad), Lombok (boilerplate), JJWT 0.12.6 (firma HS512), Bucket4j (rate limit), Cloudinary SDK                                                                                                                                      |
+| **Frameworks frontend**    | Angular 21.2 (standalone components, signals, zoneless), FullCalendar 6. Sistema de diseño propio implementado íntegramente en SCSS con tokens CSS (variables); sin Tailwind ni librerías de utilidades CSS.                                                       |
+| **Base de datos**          | MySQL 8.x sobre InnoDB, codificación `utf8mb4`, Hostinger compartido como proveedor                                                                                                                                                                                |
+| **Build**                  | Maven 3.8+ (con wrapper `mvnw`) para backend, `@angular/build` (esbuild) para frontend, npm 11                                                                                                                                                                     |
+| **Tests**                  | JUnit 5 + Mockito + AssertJ (backend), Karma 6.4 + Jasmine 6 + ChromeHeadless (frontend unit), Playwright 1.59 + Mailpit (frontend E2E), Newman + Postman (API)                                                                                                    |
+| **Documentación generada** | maven-javadoc-plugin 3.10.1 (Javadoc), Compodoc 1.2.1 (TypeDoc para Angular)                                                                                                                                                                                       |
+| **Imágenes**               | Cloudinary (CDN con transformaciones por URL)                                                                                                                                                                                                                      |
+| **Email**                  | SMTP Hostinger compartido (cuenta `no-reply@compapptition.com` operativa, `contacto@marionaya.com` legal)                                                                                                                                                          |
+| **Despliegue**             | Railway _hobby_ (backend) con auto-deploy desde GitHub, Hostinger compartido (frontend bundle estático)                                                                                                                                                            |
+| **IDE / editor**           | Visual Studio Code para frontend y documentación, IntelliJ IDEA Community para backend                                                                                                                                                                             |
+| **Control de versiones**   | Git con repositorios en GitHub (tres repositorios públicos)                                                                                                                                                                                                        |
+| **Sistema agéntico**       | Claude Code (Anthropic CLI), modelos Opus 4.7 (sesiones largas) y Haiku 4.5 (utilidad). Trece agentes especializados, diez comandos _slash_, tres reglas globales y diez _skills_, declarados en `.claude/` del repositorio interno del autor. La versión refactorizada con _handoffs_ por plantilla se publica en `compapptition-docs/.claude-system/` bajo licencia MIT.            |
+| **Otras herramientas**     | Postman + Newman para colecciones REST, Docker Desktop (perfil test E2E), phpMyAdmin (gestión BD Hostinger), pandoc (memoria → Word)                                                                                                                               |
 
 ---
 
-# 6. Implementación
+# 5. Diseño e implementación de la base de datos
 
-> *Este capítulo narra los retos técnicos clave de la implementación, organizado por reto. No pretende sustituir al código fuente como documentación canónica; sirve para que el tribunal pueda navegar las piezas más sustantivas con un mapa.*
+## 5.1. Diseño conceptual (diagrama ER)
 
-## 6.1. Autenticación: JWT con refresh-cookie y single-flight
+El modelo relacional comprende **25 entidades JPA** distribuidas en seis "islas" temáticas:
 
-El módulo de autenticación combina varias piezas no triviales:
+| Isla                      | Entidades                                                                                       | Función                                                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identidad y acceso**    | `Usuario`, `Rol`, `UsuarioRolCompeticion`, `RefreshToken`, `PasswordResetToken`                 | Cuentas, roles por competición, _refresh_ tokens persistidos, tokens de recuperación.                                                                                        |
+| **Competición**           | `Competicion`, `ConfiguracionCompeticion`, `CompeticionEquipo`, `Clasificacion`                 | Cabecera de competición + parámetros (puntos por victoria, número de grupos…) + relación con equipos inscritos + estado de la clasificación.                                 |
+| **Estructura deportiva**  | `Deporte`, `Equipo`, `Jugador`, `EquipoJugador`, `EquipoManager`, `SolicitudVinculacionJugador` | Catálogo de deportes, equipos públicos/privados, jugadores con vínculo opcional a `Usuario`, tablas puente para jugadores y managers, flujo de doble validación al vincular. |
+| **Actividad**             | `Evento`, `EventoEquipo`, `EstadisticaJugadorEvento`, `TipoEstadistica`                         | Partidos programados con dos equipos por evento + estadísticas individuales por jugador y tipo configurable por deporte.                                                     |
+| **Comunicación**          | `Conversacion`, `Mensaje`, `Notificacion`                                                       | Mensajería 1-a-1 (conversación + mensajes ordenados) + notificaciones in-app con tipo y _payload_.                                                                           |
+| **Soporte y transversal** | `Ticket` (+ enum `EstadoTicket`), `Invitacion`, `LogModificacion`                               | Sistema de soporte, invitaciones por email/username con _token_ y caducidad, log auditoría de modificaciones.                                                                |
 
-- `AuthService` (*backend*) gestiona registro, login, refresh, logout, recuperación y reset de contraseña.
-- `JwtAuthenticatorFilter` valida el *access token* en cada petición.
-- En el *frontend*, un `refresh.interceptor` con *single-flight* protegido por `BehaviorSubject` evita la carrera de tokens cuando varias peticiones reciben 401 simultáneas.
-- El cierre de sesión multi-pestaña usa el evento `storage` del navegador.
+El diagrama ER textual completo con cardinalidades, _foreign keys_ y claves únicas vive en `compapptition-docs/docs/70-diagramas/er-diagram.md` del repositorio público de documentación. La sección "Mapa de entidades" del manual técnico amplía cada relación con su justificación de diseño.
 
-El módulo de autenticación cristalizó como resultado del Sprint 1 (decisión D30, *Auth hardening*) tras la auditoría de seguridad inicial (informe `2026-05-02-seguridad.md`). El diseño combina cuatro piezas no triviales que se refinaron iterativamente.
+## 5.2. Normalización y diseño lógico (tablas y relaciones)
 
-**`AuthService` en backend.** Centraliza el flujo completo: registro con validación de complejidad de contraseña (mínimo 8 caracteres, una mayúscula, un dígito), login con verificación BCrypt, generación de pareja *access* JWT (15 minutos) + *refresh* JWT (24 horas), refresh con rotación, logout que invalida la cookie y recuperación de contraseña por correo con token de un solo uso. Los métodos críticos están protegidos por `@Transactional` y emiten eventos de dominio que el *logger* asíncrono registra.
+El esquema cumple la **tercera forma normal (3FN)**: cada tabla representa una entidad coherente, las claves primarias son `BIGINT AUTO_INCREMENT` y las dependencias funcionales no transitivas se aíslan en tablas puente.
 
-**`JwtAuthenticatorFilter` como filtro de cabecera.** Extiende `OncePerRequestFilter` y se ejecuta antes del filtro estándar de Spring Security. Valida el *access token* del *header* `Authorization: Bearer <token>` y, en caso de *endpoints* SSE, acepta también el `?token=` por *query string* (necesario porque `EventSource` del navegador no soporta cabeceras personalizadas).
+**Tablas puente** que materializan relaciones N:M con datos propios:
 
-**`refresh.interceptor` en frontend con *single-flight*.** El reto resuelto aquí merece detalle porque ilustra una clase de *bug* típica de SPAs con autenticación. Cuando varias peticiones HTTP simultáneas reciben un 401 al expirar el *access token*, el comportamiento *naive* es que cada una dispare su propio *refresh*. El servidor invalida el primer *refresh*, los siguientes fallan con 401 y el usuario es expulsado. La solución implementada usa un `BehaviorSubject<boolean>` que protege la sección crítica: la primera petición que detecta 401 dispara el *refresh* y emite a `true`; las siguientes esperan a que ese sujeto emita y reintentan con el nuevo token. Si el *refresh* falla, todas se rechazan en cascada y se cierra sesión.
+- `usuario_rol_competicion` (`usuario_id`, `competicion_id`, `rol_id`) — un usuario puede tener distinto rol en distintas competiciones.
+- `equipo_jugador` (`equipo_id`, `jugador_id`, `dorsal`, `temporada`) — un jugador puede pertenecer a varios equipos en distintas temporadas, con dorsal específico.
+- `equipo_manager` (`equipo_id`, `usuario_id`) — un equipo puede tener varios managers (co-gestión).
+- `competicion_equipo` (`competicion_id`, `equipo_id`, `temporada`, `bloqueado`) — inscripción de equipo en competición; el flag `bloqueado` cierra la inscripción tras avanzar de fase.
+- `evento_equipo` (`evento_id`, `equipo_id`, `goles`) — un partido tiene dos `evento_equipo`, uno por equipo, con su marcador propio.
 
-**Cierre multi-pestaña por `storage event`.** Cuando una pestaña cierra sesión, el evento del navegador notifica a las demás pestañas abiertas que también limpien estado y redirijan al *login*. Esto evita el caso de pestañas zombi que mantienen UI privilegiada con sesión inválida.
+**Restricciones de unicidad** clave:
 
-Las decisiones D29 (Sprint 0, RBAC bloqueantes), D30 (*Auth hardening*), D31 (mitigación dual de S-2 con redacción inmediata + rotación diferida) y D34 (Sprint 4, *defense in depth*: *rate limit*, *lockout*, *magic-bytes*, CSP) refinaron progresivamente este módulo. La trazabilidad completa de auditoría → decisión → cierre está en `docs/auditorias/` y `docs/50-decisiones/sprints.md`.
+- `usuario.email` UNIQUE — prevención de cuentas duplicadas.
+- `usuario.username` UNIQUE — identificador interno único.
+- `equipo.codigo_invitacion` UNIQUE (sólo cuando equipo es privado).
+- `competicion.codigo_invitacion` UNIQUE (sólo cuando competición es privada).
+- `(usuario_id, competicion_id, rol_id)` UNIQUE en la tabla puente de roles — un usuario no puede tener el mismo rol duplicado en una competición.
 
-## 6.2. RBAC: `@PreAuthorize` + `RbacService`
+**Índices secundarios** sobre columnas de filtrado frecuente: `evento.fecha`, `notificacion.destinatario_id + leido`, `mensaje.conversacion_id + fecha`, `ticket.estado`, `ticket.usuario_id`, `log_modificacion.entidad + entidad_id`.
 
-Cada *endpoint* sensible declara su política con una expresión SpEL que invoca al *bean* `RbacService`. El *frontend* consume la lista `competiciones` del JWT para reflejar la misma política sin esperar al *backend*.
+## 5.3. Implementación en SGBD
 
-El sistema RBAC opera en dos niveles: el **rol global** (administrador del sistema) y los **roles por competición** (`ADMIN_COMPETICION`, `ARBITRO`, `MANAGER_EQUIPO`, `JUGADOR`, `INVITADO`). Cada `Usuario` puede tener distinto rol en distintas competiciones, lo que requiere evaluación contextual en cada petición.
+El SGBD elegido es **MySQL 8.x**, ofrecido por el plan de hosting compartido contratado. La implementación combina dos mecanismos:
 
-**Mecanismo de evaluación.** Cada *endpoint* sensible declara su política con una expresión SpEL que invoca el *bean* `RbacService`:
+- En **desarrollo local**, Hibernate genera el esquema automáticamente con `spring.jpa.hibernate.ddl-auto=update` a partir de las anotaciones JPA. Es ergonómico para iterar sobre el modelo. Cuando hace falta retirar una columna obsoleta (Hibernate `update` no borra columnas), se crea una _migration_ SQL puntual numerada en `docs/planes/migrations/NNN-descripcion.sql` y se aplica manualmente vía phpMyAdmin. Las _migrations_ aplicadas en desarrollo son las numeradas 001 a 006: `001-equipo-creador`, `002-equipo-publico-codigo`, `003-evento-drop-fecha-evento`, `004-usuario-account-lockout`, `005-evento-notificado-partido`, `006-ticket`.
+- En **producción**, el esquema se carga desde un único _script_ consolidado `init-prod.sql` (1 125 líneas) que incluye 25 `CREATE TABLE`, 72 `ALTER TABLE` con _primary keys_, índices y _foreign keys_, más datos _seed_ mínimos (1 admin de sistema con _hash_ BCrypt _strength_ 12 + 7 deportes pre-cargados). Hibernate en producción usa `ddl-auto=validate`: arranca sólo si el esquema cuadra, no lo modifica nunca en _runtime_.
 
-```java
-@PreAuthorize("@rbacService.puedeEditarCompeticion(#idCompeticion, principal)")
-@PutMapping("/competiciones/{idCompeticion}")
-public CompeticionDetalleDTO actualizar(...)
-```
-
-`RbacService` resuelve el rol del usuario en la competición concreta consultando `UsuarioRolCompeticion` y aplicando reglas de jerarquía (un `ADMIN_COMPETICION` hereda capacidades de roles inferiores). El *frontend* recibe en el JWT la lista resumida de competiciones con su rol, lo que permite reflejar la política sin esperar al *backend* (oculta menús, deshabilita botones), aunque el *backend* siempre tiene la última palabra.
-
-**Matriz operativa de roles × acciones representativas:**
-
-| Acción | ADMIN_SISTEMA | ADMIN_COMP | ÁRBITRO | MANAGER | JUGADOR | INVITADO |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Crear competición | ✓ | — | — | — | — | — |
-| Editar configuración de competición | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Generar calendario | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Cargar resultado de partido | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Inscribir equipo | ✓ | ✓ | ✗ | ✓ (su equipo) | ✗ | ✗ |
-| Editar plantilla de equipo | ✓ | ✓ | ✗ | ✓ (su equipo) | ✗ | ✗ |
-| Ver clasificación | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Enviar mensaje 1-a-1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| Ver detalle de jugador | ✓ | ✓ | ✓ | ✓ (su equipo) | ✓ (sí mismo) | ✗ |
-| Crear *ticket* de soporte | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-
-**Caso de uso completo: editar la configuración de una competición.**
-
-1. El cliente envía `PUT /competiciones/42` con el JWT en el *header*.
-2. `JwtAuthenticatorFilter` valida la firma y extrae el `principal` (el usuario autenticado).
-3. Spring Security resuelve la expresión `@PreAuthorize`: invoca `rbacService.puedeEditarCompeticion(42, principal)`.
-4. `RbacService` consulta `UsuarioRolCompeticion` filtrando por `idUsuario` y `idCompeticion=42`.
-5. Si el rol resuelto es `ADMIN_COMPETICION` o `esAdminSistema=true`, devuelve `true`. En cualquier otro caso devuelve `false`.
-6. Si la evaluación es `false`, Spring Security responde 403 sin llegar al *controller*.
-7. Si es `true`, el *controller* delega en `CompeticionService.actualizar(...)`, que aplica validaciones de negocio adicionales antes de persistir.
-
-Este diseño garantiza tres propiedades: la política RBAC vive junto al *endpoint* que la aplica (legibilidad), el estado de roles está centralizado en una sola tabla (consistencia), y el *frontend* nunca decide solo (defensa en profundidad).
-
-## 6.3. Mensajería 1-a-1 con SSE
-
-`Conversacion` y `Mensaje` modelan la mensajería; `NotificacionService` mantiene un mapa concurrente de `SseEmitter` por usuario y entrega los mensajes en tiempo real a las pestañas activas. Los mensajes se persisten siempre, incluso si el destinatario no está conectado.
-
-La mensajería en tiempo real combina dos canales: **persistencia siempre** (los mensajes se almacenan en BD aunque el destinatario no esté conectado) y **entrega en vivo** vía Server-Sent Events cuando lo está.
-
-**Estructura del backend.** `NotificacionService` mantiene un `ConcurrentHashMap<Long, SseEmitter>` que asocia el `idUsuario` a la conexión SSE actual. Cuando un usuario abre el *endpoint* `GET /notificaciones/stream?token=...`, se crea (o reutiliza) su *emitter*. Cuando otro usuario le envía un mensaje, `MensajeriaService` persiste el mensaje y delega a `NotificacionService.notificarMensajeNuevo(idDestinatario, dto)`, que recupera el *emitter* y emite. Si el destinatario no tiene *emitter* activo (no conectado), el mensaje queda en BD esperando la próxima conexión.
-
-**Manejo de *timeouts* en backend.** Spring permite configurar un *timeout* sobre el `SseEmitter`. La implementación usa `0L` (sin *timeout*): la conexión vive mientras el cliente la mantenga. Esto evita reconexiones innecesarias por cierres del servidor. La consecuencia es que el servidor debe tolerar conexiones largas (potencialmente miles si el sistema escalara), lo que en *hosting* compartido limita el techo del producto. Es una limitación conocida y aceptada para 0.0.1.
-
-**Reconexión automática del cliente con *backoff*.** El *frontend* usa la API nativa `EventSource`, que reconecta automáticamente cuando la conexión se corta (red intermitente, suspensión del navegador, reinicio del servidor). El intervalo de reconexión se controla con la cabecera `retry: <ms>` que el *backend* emite al inicio de cada conexión:
-
-```java
-emitter.send(SseEmitter.event()
-    .name("connected")
-    .reconnectTime(3000)
-    .data("ok"));
-```
-
-Para evitar tormenta de reconexiones tras una caída del servidor, el *frontend* implementa **backoff exponencial con *jitter*** sobre el `retry` base: 3 segundos para la primera reconexión, 6 segundos para la siguiente, hasta un techo de 60 segundos, con ±20% de *jitter* aleatorio. Esto se programa fuera de `EventSource` (que no soporta *backoff* nativo) escuchando el evento `error` y forzando `eventSource.close()` + `setTimeout(reconectar, delay)`.
-
-**Eventos transmitidos.** El *stream* emite cuatro tipos de evento: `mensaje-nuevo`, `notificacion`, `partido-proximo` (recordatorio antes del partido), `ticket-actualizado`. Cada evento es un JSON tipado que el *frontend* procesa con un *handler* específico. `NotificacionService` (cliente) mantiene la lista en `signal()` y los componentes que la consumen reaccionan automáticamente sin llamadas HTTP adicionales.
-
-**Limitación reconocida.** SSE es unidireccional (servidor → cliente). Para una conversación bidireccional el cliente sigue usando POST clásico al *backend*. Esto es deliberado: WebSocket añadiría complejidad infraestructural sin valor incremental para el volumen actual.
-
-## 6.4. Generación de calendario
-
-`CalendarioService` encapsula la generación automática del calendario según el formato de la competición:
-
-- `LIGA` y `LIGA_IDA_VUELTA` — *round-robin* clásico.
-- `PLAYOFF` — *bracket* eliminatorio aleatorio.
-- `LIGA_PLAYOFF` — fase de liga seguida de eliminatoria con los N primeros.
-- `GRUPOS_PLAYOFF` — fase de grupos *round-robin* seguida de eliminatoria.
-
-`CalendarioService` actúa como *strategy resolver*: recibe la competición y delega en el generador apropiado según `formatoCompeticion`. Cada generador es una clase específica con interfaz común (`generar(competicion: Competicion): List<Partido>`).
-
-**`LIGA` y `LIGA_IDA_VUELTA` — *round-robin* con algoritmo del círculo.** Para `n` equipos, se generan `n-1` jornadas en `LIGA` (cada equipo se enfrenta a todos los demás una vez) o `2(n-1)` jornadas en `LIGA_IDA_VUELTA`. Si `n` es impar, se añade un equipo "fantasma" cuyos partidos cuentan como descanso. El algoritmo del círculo fija un equipo y rota los demás:
-
-```
-Equipo 0 fijo
-Equipos 1..n-1 rotan en sentido horario una posición por jornada
-Cada jornada se forman parejas (0, n-1), (1, n-2), ..., ((n/2)-1, n/2)
-```
-
-El test asociado (`CalendarioServiceTest.testLigaRoundRobinNumImpar`) verifica que con 7 equipos se generan exactamente 7 jornadas con un descanso por jornada y todos los enfrentamientos exactamente una vez.
-
-**`PLAYOFF` — *bracket* eliminatorio.** Si el número de equipos no es potencia de 2, se introduce una ronda preliminar con los equipos peor clasificados (o aleatorios si no hay clasificación previa) hasta dejar un cuadro de potencia 2. La implementación construye el árbol de eliminatorias de forma recursiva: cada partido tiene `siguientePartido` que se rellena al cargar el resultado del actual. El test asociado verifica que con 5 equipos se generan correctamente la ronda preliminar (1 partido) + cuartos (2 partidos jugando contra los 3 directamente clasificados) + semis + final.
-
-**`LIGA_PLAYOFF` — composición.** Se ejecuta primero el generador de `LIGA` y, al finalizar la fase regular (todos los partidos cerrados), un *trigger* de `EventoService` invoca el generador de `PLAYOFF` con los `N` primeros equipos según clasificación final. `N` es configurable en la competición (típicamente 4 u 8).
-
-**`GRUPOS_PLAYOFF` — generador compuesto.** Distribuye los equipos en `G` grupos balanceados, ejecuta `LIGA` dentro de cada grupo, y al cerrar todos los grupos genera el *playoff* con los clasificados de cada grupo (típicamente 2 por grupo). La distribución usa un *snake draft* sobre la clasificación previa si existe, o aleatorio si no.
-
-**Validación cruzada con bloqueos de fecha.** Cada generador respeta los bloqueos de fecha de la competición (descansos por *playoffs* en otras ligas, festivos del organizador). Los partidos se programan en *slots* horarios disponibles, separados por al menos 30 minutos para permitir cambios de pista.
-
-Los algoritmos completos con sus tests ocupan aproximadamente 400 líneas en `CalendarioService` y 600 líneas de tests. Cobertura unitaria al 87% (los caminos no cubiertos son *edge cases* con menos de 3 equipos, no operativos).
-
-## 6.5. Estadísticas y clasificación
-
-La clasificación se recalcula al cargar resultados; las estadísticas individuales se acumulan a partir de los eventos del partido (goles, asistencias, tarjetas). El sistema es agnóstico al deporte: cada deporte declara sus `TipoEstadistica` (p. ej. `GOL`, `ASISTENCIA`, `TARJETA_AMARILLA` para fútbol; `PUNTO`, `REBOTE`, `ASISTENCIA` para baloncesto).
-
-El modelo de estadísticas está diseñado para no requerir cambios estructurales al añadir un deporte nuevo. La extensibilidad se logra con una tripla `Deporte` → `TipoEstadistica` → `EstadisticaJugadorEvento` donde solo el catálogo de tipos cambia entre deportes.
-
-**Estructura del modelo:**
-
-```
-Deporte (id, nombre)
-   ↓ 1..*
-TipoEstadistica (id, deporte_id, codigo, nombre, valorPuntos)
-   ↓ 1..*
-EstadisticaJugadorEvento (id, evento_id, jugador_id, tipoEstadistica_id, valor, minuto)
-```
-
-`Deporte` define los deportes soportados. `TipoEstadistica` define los tipos de evento computables para cada deporte (un `GOL` en fútbol, un `TRIPLE` en baloncesto). `EstadisticaJugadorEvento` registra el evento concreto durante el partido, con referencia al `TipoEstadistica` y datos específicos si la estadística los requiere.
-
-**Cómputo de clasificación y estadísticas individuales.** `ClasificacionService` proyecta los `EstadisticaJugadorEvento` agrupados por jugador y equipo, aplicando los `valorPuntos` configurados por deporte. Un `GOL` en fútbol vale 1 punto en estadística individual y contribuye al marcador del equipo; un `TRIPLE` en baloncesto vale 3 puntos al marcador y 1 al contador "triples del jugador". El servicio es agnóstico al deporte: lee la configuración y la aplica.
-
-**Ejemplo: añadir tenis al catálogo de deportes.**
-
-Pasos sin cambio de código:
-
-1. Insertar `Deporte("Tenis")` en BD.
-2. Insertar tipos de estadística asociados: `JUEGO_GANADO` (`valorPuntos=1`), `SET_GANADO` (`valorPuntos=0`, derivado), `ACE` (`valorPuntos=0`), `DOBLE_FALTA` (`valorPuntos=0`).
-
-Pasos que sí requieren código (mínimos):
-
-1. Adaptar el cálculo de clasificación si el deporte es por *sets* (no es lineal como fútbol). Esto vive en una *strategy* con implementaciones por *familia* de deporte (`PuntosPorPartido`, `PuntosPorSets`).
-2. Adaptar la UI del formulario de carga de eventos para que ofrezca los `TipoEstadistica` del deporte seleccionado (esto ya está dinámicamente alimentado desde la API; sin cambio).
-
-La separación entre **catálogo** (cambia con datos) y **estrategias de cómputo** (cambia con código) acota el coste de añadir deportes. En 0.0.1 hay dos estrategias implementadas (lineal por puntos para fútbol/baloncesto/voleibol y por *sets* para deportes de raqueta). Esto cubre los deportes amateur más comunes.
-
-## 6.6. Imágenes: Cloudinary con *upload* server-side autenticado
-
-El *frontend* envía la imagen al *backend* como `multipart/form-data`; el *backend* valida tipo y tamaño, sube los *bytes* a Cloudinary mediante el SDK Java autenticado con sus credenciales de servidor, y devuelve al cliente la URL HTTPS pública resultante para que se persista en la entidad correspondiente. Las imágenes se sirven después directamente desde la CDN de Cloudinary, no desde el *backend*.
-
-La gestión de imágenes (escudos de equipos, logos de competiciones, fotos de jugadores) cristalizó en la decisión **D19** del 23 de abril de 2026, después de evaluar tres alternativas. La propuesta inicial almacenaba imágenes como `byte[]` BLOB en la entidad MySQL; las alternativas eran *filesystem* del servidor o un servicio de *object storage* (Cloudinary, S3+CloudFront).
-
-**Por qué se descartó el BLOB en MySQL.** Tres razones: el *payload* JSON inflaba un 33% por la codificación Base64, los *backups* de la BD crecían linealmente con cada nueva imagen sin necesidad operativa, y el *backend* tenía que serializar/deserializar *bytes* pesados en cada lectura. Para una aplicación con potencialmente miles de imágenes, era ineficiente.
-
-**Por qué se descartó el *filesystem* del servidor.** Hostilidad operacional: *hosting* compartido sin garantía de que un *deploy* preserve los archivos subidos por usuarios; complicación al rotar servidores; sin CDN incluido.
-
-**Por qué se eligió Cloudinary.** Tres ventajas operativas: CDN global incluido (carga rápida en cualquier parte), transformaciones por URL (`w_200,h_200,c_thumb` en la URL ya devuelve el *thumbnail*), y un *tier* gratuito generoso para una *beta* privada.
-
-**Patrón de subida implementado: *server-side authenticated upload*.** Existen dos patrones canónicos para subir a Cloudinary desde una aplicación web:
-
-- ***Server-side upload* (el implementado):** el *frontend* envía el archivo al *backend*; el *backend* lo proxea a Cloudinary autenticándose con sus credenciales (`cloud_name`, `api_key`, `api_secret`).
-- ***Signed direct upload*:** el *backend* solo emite una firma corta y el *frontend* sube directamente a Cloudinary sin pasar por el servidor.
-
-Ambos protegen la `api_secret` (nunca sale del servidor en ninguno de los dos). La elección del *server-side upload* en 0.0.1 se justifica por tres razones: permite **validar tipo y tamaño en el camino** sin confiar en lo que diga el cliente; **mantiene una única ruta de subida** que el RBAC del *backend* ya cubre con `@PreAuthorize`; y simplifica la implementación del cliente, que solo hace un `POST multipart` ordinario en lugar de orquestar la firma + el *upload* directo + la confirmación.
-
-El flujo concreto, paso a paso:
-
-1. El *frontend* envía `POST /imagenes/{entidad}/{id}` con `multipart/form-data` que incluye el archivo y, opcionalmente, una subcarpeta lógica (`escudos`, `fotos`, `iconos`).
-2. El *backend* valida que el usuario tiene permiso sobre la entidad destino (`@PreAuthorize` + `RbacService`).
-3. `CloudinaryService.upload(file, folderSuffix)` valida el `MultipartFile`: no nulo, no vacío, *content-type* en *whitelist* (`image/jpeg`, `image/png`, `image/webp`, `image/gif`), tamaño ≤ 5 MB.
-4. El *backend* invoca `cloudinary.uploader().upload(file.getBytes(), opciones)` del SDK Java, configurado con las credenciales `cloud_name` + `api_key` + `api_secret` que solo viven en el `.env` del servidor. El destino es `{CLOUDINARY_FOLDER}/{folderSuffix}` con `unique_filename=true` y `overwrite=false`.
-5. Cloudinary almacena el archivo en su CDN y devuelve un mapa con `secure_url` (HTTPS público), `public_id` y metadatos.
-6. El *backend* persiste `secure_url` en el campo correspondiente de la entidad (`escudoUrl`, `fotoUrl`, `iconoUrl`).
-7. Las siguientes peticiones de lectura devuelven esa URL al *frontend*, que la usa directamente en `<img src>` apuntando a la CDN de Cloudinary; el *backend* deja de intervenir.
-
-**Trade-off conocido y línea futura.** El patrón *server-side* hace que el *backend* sea cuello de botella en subidas grandes: cada *upload* consume *socket* y RAM del JAR para mover los *bytes* a Cloudinary. Para una *beta* privada con archivos ≤ 5 MB es asumible. Si el producto creciera y la concurrencia de subidas se volviese significativa, la migración natural sería al patrón *signed direct upload* (el *frontend* sube directo a Cloudinary con una firma corta emitida por el *backend*). La validación de tipo y tamaño quedaría compartida entre cliente (preflight) y un *upload preset* configurado en el panel de Cloudinary. Ese refactor está documentado como línea futura en §9.5; no es bloqueante para 0.0.1 porque el volumen previsto está muy por debajo del techo del JAR.
-
-La trazabilidad completa de la decisión (alternativas evaluadas, justificación del *byte[]* descartado) está en `DECISIONES.md` D19.
-
-## 6.7. Rate limiting y honeypot
-
-Bucket4j aplica un *rate limit* por IP en endpoints sensibles (login, register, recuperar). El *honeypot* añade un campo oculto al formulario de registro que los humanos no rellenan; cualquier registro con ese campo no vacío recibe respuesta de éxito sin crear cuenta.
-
-El sistema de defensa contra abuso combina dos mecanismos complementarios: *rate limiting* a nivel de IP con Bucket4j (defensa contra fuerza bruta y *flooding*) y *honeypot* en formularios de registro (defensa contra *bots* automatizados).
-
-**Configuración de Bucket4j.** El `RateLimitFilter` se interpone antes de los *endpoints* sensibles (login, register, recuperación de contraseña, refresh). Por cada IP se mantiene un *token bucket* con dos parámetros: `capacity` (tamaño del *bucket*) y `refillRate` (tokens añadidos por unidad de tiempo). Configuraciones por *endpoint*:
-
-| Endpoint | Capacidad | Refill | Lectura |
-|---|---|---|---|
-| `POST /auth/login` | 10 | 10 / 5 min | 10 intentos en 5 minutos, regenera 1 cada 30 segundos |
-| `POST /auth/register` | 5 | 5 / 15 min | 5 registros desde la misma IP en 15 minutos |
-| `POST /auth/recuperar` | 3 | 3 / 15 min | Más restrictivo, contra abuso de email |
-| `POST /auth/refresh` | 30 | 30 / 1 min | Permisivo, refrescos legítimos son frecuentes |
-| `POST /tickets` | 5 | 5 / 1 hora | Soporte: *spam* de *tickets* es típico de *bots* |
-
-Cuando una IP agota su *bucket*, recibe `HTTP 429 Too Many Requests` con cabecera `Retry-After` indicando segundos hasta el siguiente *token* disponible. El *bucket* se mantiene en memoria (`Map<String, Bucket>`); para una *beta* privada esto es suficiente. En producción a escala se migraría a Redis.
-
-**Combinación con *account lockout*.** Bucket4j protege a nivel de IP, pero el atacante puede rotar IPs. Por eso se añade *lockout* a nivel de cuenta: `AccountLockoutService` mantiene un contador de fallos de *login* por `username`; al quinto fallo en 15 minutos, la cuenta se bloquea otros 15 minutos. El bloqueo se notifica al usuario por email para que sepa que alguien intenta entrar y pueda actuar.
-
-**Honeypot anti-bot en registro.** El formulario de registro incluye un campo oculto al usuario humano pero visible en el HTML:
-
-```html
-<input type="text" name="website" tabindex="-1" autocomplete="off"
-       style="position:absolute; left:-9999px;" aria-hidden="true">
-```
-
-Un humano no rellena ese campo. Un *bot* automatizado que rellene formularios programáticamente sí lo rellena. El *backend* procesa el campo así (pseudocódigo):
-
-```
-si registro.website != null y registro.website != "":
-    devolver respuesta de éxito SIN crear cuenta
-    log "honeypot triggered" con IP
-sino:
-    proceder con registro normal
-```
-
-La clave del *honeypot* está en el **silencio**: no devuelve error, devuelve éxito. El *bot* cree que ha registrado correctamente, no reintenta, no aprende. La cuenta no existe. Esto es preferible a rechazar explícitamente, que entrenaría a *bots* a evitar el campo.
-
-**Trampas adicionales.** Adicionalmente al campo `website`, se mide el tiempo entre la carga del formulario y el envío. Registros completados en menos de 800 ms son marcados como sospechosos (un humano necesita más para escribir). Estas trampas no se documentan en la UI ni en la API pública para preservar su efectividad.
-
-## 6.8. Sistema de tickets de soporte (S026)
-
-Implementado en la sesión S026, sustituye al `mailto:` originalmente previsto para 0.0.1:
-
-- *Backend*: `Ticket` (con `EstadoTicket`), `TicketRepository`, `TicketMapper`, `TicketService`, `TicketController`.
-- Email automático al admin de sistema al crear *ticket*.
-- Notificación in-app SSE al autor cuando el admin cambia el estado.
-- *Frontend*: feature `tickets/` con páginas de lista, creación y detalle. Integrado al *dropdown* de ayuda del *navbar* como tercera opción junto a "Tutorial guiado" y "Manual de usuario".
+La separación dev / prod por dos `.env` (`.env` y `.env.prod`) y dos perfiles Spring (`default` y `prod`) garantiza que un cambio de modelo en desarrollo no impacte producción accidentalmente, y que las credenciales de cada entorno permanezcan aisladas. La cookie de _refresh_ hereda `Secure=true` automáticamente en perfil prod; el CORS se restringe al dominio `https://compapptition.com` con _fail-fast_ al arranque si la configuración contiene `localhost`.
 
 ---
 
-# 7. Pruebas y calidad
+# 6. Diseño de interfaz de usuario
 
-## 7.1. Pirámide de pruebas
+El frontend implementa un **sistema de diseño propio** orientado a tres principios: contraste alto en fondo oscuro, paleta accent definida y minimalismo de cromos.
 
-- **Unitarias (JUnit + Mockito + AssertJ):** 200 tests al cierre de la entrega 0.0.1, 0 fallos. Cubren mappers (con `SpringExtension` + `@Import` para los `*MapperImpl` generados por MapStruct), services (con `MockitoExtension` y mocks de repositorios y dependencias).
-- **Integración Postman:** 113 *requests* organizados por colección, ejecutados con Newman. Cubren los flujos críticos (auth, competición, equipo, partido, ticket).
-- **Frontend Karma:** pendiente Sprint 6 según `plan-post-auditorias`. Único bloqueante restante de la fase F10.
+**Paleta y tipografía**
 
-## 7.2. Auditorías
+- Color _accent_ primario: `#FF7A1A` (naranja vivo) sobre fondos oscuros radiales (`#0A0A0F` y degradados a `#1A1A2E`).
+- Texto principal: `#F5F5F7` (blanco roto), secundario `#A8A8B3`, _muted_ `#6B6B7A`.
+- Tipografía sistema (`-apple-system, Segoe UI, Roboto, sans-serif`) para evitar cargas de fuentes externas; jerarquía mediante peso (700/600/500/400) y tamaño con `clamp()` para escalado responsive.
 
-Documentadas en `docs/auditorias/`:
+**Sistema de componentes** (organizado por niveles atómicos)
 
-- 4 originales: arquitectura *backend*, arquitectura *frontend*, seguridad *backend*, seguridad *frontend*.
-- 9 re-auditorías post-Sprint: post-S0, post-S1, seguridad-post-S1, seguridad-post-S2, arquitectura-post-S3, seguridad-post-S4, seguridad-front-post-S4, arquitectura-post-S5, arquitectura-front-post-S5.
-- Auditoría adicional en S026: endpoints sin uso (A4 del plan pre-deploy).
+| Nivel                                | Componentes                                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Átomos** (`shared/ui/`)            | `avatar`, `button`, `icon`, `position-pill`, `spinner`, `status-dot`, `tabs`, `tag`, `team-crest`                                              |
+| **Moléculas** (`shared/molecules/`)  | `confirm-dialog`, `empty-state`, `form-field`, `match-row`, `notch-card`, `page-header`, `search-bar`, `status-tag`, `team-pair`, `toast-host` |
+| **Organismos** (`shared/organisms/`) | `calendar-strip`, `cookie-banner`, `image-upload`, `notification-bell`, `playoff-bracket`, `tour-overlay`                                      |
+| **Componentes feature**              | `competition-card`, `team-card`, `invitation-card`, `data-table`                                                                               |
 
-Veredicto al cierre de S026: **🟢 Verde estable** en arquitectura *backend*, **🟢 Verde** en arquitectura *frontend*, **🟢/🟢** en seguridad. Hallazgos diferidos documentados en plan canónico con justificación.
+**Layouts principales**
 
-### Tabla resumen de las 13 auditorías
+- `auth-layout` para las páginas previas a la autenticación (login, registro, recuperar/resetear password) — fondo radial intenso, _card_ central limpia.
+- `main-layout` para la app autenticada — _navbar_ fijo arriba con logo, _dropdown_ de ayuda (Tutorial / Manual / Soporte) y _dropdown_ de avatar; contenido fluido; _footer_ con links legales (Privacidad · Aviso Legal · Términos).
+- `admin-layout` para el panel de administración — _sidebar_ lateral con seis secciones (Dashboard, Deportes, Tipos estadística, Usuarios, Tickets soporte, Logs), contenido a la derecha. _Sidebar_ muestra _badge_ dinámico con el conteo de tickets pendientes.
 
-| # | Foco | Tipo | Veredicto al cierre | Notas |
-|---|---|---|:-:|---|
-| 1 | Arquitectura *backend* | Original | 🟢 | Refactor *god-services* T5.1/T5.2 diferido post-defensa con justificación. |
-| 2 | Arquitectura *frontend* | Original | 🟢 | AF-23..AF-26 sugerencias no bloqueantes. |
-| 3 | Seguridad *backend* | Original | 🟢 | S-2 cubierto por D31 (rotación de *secrets* diferida al despliegue beta). |
-| 4 | Seguridad *frontend* | Original | 🟢 | SF-2/SF-4 cubiertos por D30 (Sprint 1 *Auth hardening*). |
-| 5 | Endpoints en uso (A4) | Análisis | n/a | Identificó 6 *endpoints* retirados pre-deploy en P0.4. |
-| 6 | Re-auditoría seguridad post-Sprint 0 | Re-audit | 🟢 | — |
-| 7 | Re-auditoría seguridad post-Sprint 1 | Re-audit | 🟢 | T2.2 (rotación) diferida bajo D31. |
-| 8 | Re-auditoría seguridad post-Sprint 2 | Re-audit | 🟢 | — |
-| 9 | Re-auditoría seguridad post-Sprint 4 (*backend*) | Re-audit | 🟢 | S-27/S-37 (re-verify *email* + revelación de existencia) diferidos post-defensa. |
-| 10 | Re-auditoría seguridad *frontend* post-Sprint 4 | Re-audit | 🟢 | SF-16..SF-20 *polish bundle*/SRI/npm asignados a Sprint 5 — cerrados. |
-| 11 | Re-auditoría arquitectura post-Sprint 3 (Performance / N+1) | Re-audit | 🟢 | A-4 *cascade reduction* diferido. |
-| 12 | Re-auditoría arquitectura *backend* post-Sprint 5 (Calidad) | Re-audit | 🟢 | A-32 sugerencia menor. |
-| 13 | Re-auditoría arquitectura *frontend* post-Sprint 5 | Re-audit | 🟢 | AF-23..AF-26 sugerencias no bloqueantes. |
+**Patrones de interacción**
 
-Patrón observado: cada auditoría original abrió en 🟡 o 🔴; el cierre en 🟢 se consigue **siempre con un Sprint dedicado** posterior (Sprint 0..5), no con parches puntuales. Detalle saneado en `docs/60-auditorias/` del repositorio público de documentación.
+- _Toasts_ para feedback no bloqueante (`ToastService` + `toast-host` global). Los mensajes vienen mapeados desde el `error.interceptor` para evitar tecnicismos al usuario.
+- _Confirm dialogs_ para acciones destructivas (`ConfirmDialogService`) con variante `destructive` que tiñe el botón en rojo.
+- _Empty states_ en listados vacíos con CTA para crear el primer recurso.
+- _Spinner_ uniforme en cargas largas; _skeleton states_ en listados intermedios.
+- _Tour guiado_ opcional invocable desde el _navbar_ (no auto-disparado en primer login para no fricción).
 
-## 7.3. Cumplimiento legal verificado
+**Responsive**
 
-- Privacidad RGPD: documento publicado en `/legal/privacidad`. Responsable: Mario Naya de Luis. Cesionarios: Cloudinary (DPA estándar) + proveedor de hosting (UE).
-- Aviso legal LSSI-CE: documento publicado en `/legal/aviso-legal`.
-- Términos de uso: documento publicado en `/legal/terminos`.
-- Banner informativo de cookies: componente standalone con flag localStorage idempotente.
-- Checkbox de aceptación obligatorio en `RegisterPage`.
+- _Breakpoint_ principal en 768 px (tablet) y 480 px (móvil pequeño).
+- _Inputs_ a 16 px en móvil para evitar zoom automático en iOS.
+- _Navbar_ móvil con _hamburger_ y _drawer_ de overlay con _backdrop-filter: blur_.
+- Tablas en móvil colapsan a tarjetas verticales (patrón aplicado en `data-table` con CSS Grid).
+
+**Accesibilidad**
+
+- Roles ARIA (`menu`, `menuitem`, `aria-expanded`) en _dropdowns_ y modales.
+- _Focus trap_ en confirm-dialog y modales bloqueantes.
+- _Skip-link_ para navegación por teclado.
+- Contraste cumple WCAG AA en bloques principales (verificado en la re-auditoría de arquitectura _frontend_ posterior al Sprint 5).
+
 
 ---
 
-# 8. Despliegue beta 0.0.1
+# 7. Estructura del proyecto: clases y elementos fundamentales del desarrollo
 
-## 8.1. Arquitectura de despliegue
+## 7.1. Estructura general
+
+El proyecto se distribuye en **dos repositorios de código** (backend Java y frontend TypeScript) y un **tercer repositorio de documentación pública** (Markdown), todos versionados con Git.
+
+### Backend (`compapptition/api`)
 
 ```
-┌─────────────────────────┐    ┌──────────────────────┐
-│ compapption.com         │    │ api.compapption.com  │
-│ (frontend Angular,      │◄───│ (backend Spring JAR, │
-│  servido como estático  │    │  perfil prod)        │
-│  desde el hosting)       │    └──────────┬───────────┘
-└─────────────────────────┘               │
-                                          ▼
-                              ┌──────────────────────┐
-                              │ MySQL del hosting      │
-                              │ (base de datos prod) │
-                              └──────────────────────┘
+api/
+├── src/
+│   ├── main/
+│   │   ├── java/com/compapptition/api/
+│   │   │   ├── config/             # Security, CORS, JWT, Async, RateLimit, DataInitializer
+│   │   │   ├── controller/         # 17 controllers REST + 1 sólo-tests (TestOnlyController)
+│   │   │   ├── service/            # 22 servicios + sub-paquetes calendario/, log/
+│   │   │   ├── repository/         # Spring Data JPA repositorios (uno por entidad)
+│   │   │   ├── entity/             # 25 entidades JPA + enum EstadoTicket
+│   │   │   ├── dto/                # DTOs Simple + Detalle por dominio
+│   │   │   ├── request/            # request classes (CrearXxxRequest, ActualizarXxxRequest)
+│   │   │   ├── mapper/             # 15 mappers MapStruct
+│   │   │   ├── exception/          # excepciones custom + GlobalExceptionHandler
+│   │   │   └── scheduler/          # InvitacionScheduler, NotificacionPartidoScheduler
+│   │   └── resources/
+│   │       ├── application.properties           # común + defaults dev
+│   │       ├── application-prod.properties      # overrides prod (ddl-auto=validate, CORS prod)
+│   │       ├── application-test.properties      # perfil test E2E
+│   │       └── banner.txt
+│   └── test/
+│       └── java/com/compapptition/api/
+│           ├── it/                 # Integration tests con Testcontainers
+│           ├── mapper/             # Unit tests de mappers MapStruct
+│           ├── service/            # Unit tests de servicios
+│           └── util/               # BaseUnitTest, BaseRepositoryIT, BaseIntegrationTest
+├── postman/                        # Colección REST + environment + guía
+├── pom.xml
+├── mvnw / mvnw.cmd                 # Maven wrapper
+├── .env.example                    # Plantilla de variables (sin valores reales)
+├── docker-compose.test.yml         # MySQL + Mailpit para suite E2E del frontend
+├── Procfile                        # Comando de arranque para Railway
+└── system.properties               # java.runtime.version=21 para Railway
 ```
 
-## 8.2. Diferencias dev/prod
+### Frontend (`compapptition/front-web`)
 
-- Dos bases de datos: dev sigue como `<schema-dev>`; prod es nueva con esquema importado vía `init-prod.sql` consolidado.
-- `application-prod.properties` activa `ddl-auto=validate`, log a WARN, CSP estricto, CORS limitado al dominio real.
-- `.env.prod` con credenciales nuevas (no rotadas de dev: simplemente distintas porque son DBs distintas).
-- Cloudinary: cuenta única para 0.0.1 (alta pendiente al cierre de S026).
+Estructura **feature-based** con carpetas independientes por área funcional:
 
-## 8.3. Pasos de despliegue
+```
+front-web/
+├── src/
+│   ├── app/
+│   │   ├── core/                   # transversal sin deps entre features
+│   │   │   ├── config/             # contact emails, feature flags
+│   │   │   ├── guards/             # auth.guard, admin.guard, guest.guard
+│   │   │   ├── http/               # api-error.model, pageable, with-api-retry
+│   │   │   ├── interceptors/       # auth, error, refresh (single-flight)
+│   │   │   ├── models/             # tipos compartidos por dominio (Simple + Detalle)
+│   │   │   └── services/           # auth, image-upload, notification, tour
+│   │   ├── features/               # 14 features standalone con rutas lazy
+│   │   │   ├── admin/              # dashboard, sports, stat-types, users, logs
+│   │   │   ├── auth/               # login, register, forgot/reset password
+│   │   │   ├── competitions/
+│   │   │   ├── dashboard/
+│   │   │   ├── events/
+│   │   │   ├── invitations/
+│   │   │   ├── legal/              # privacidad, aviso-legal, términos
+│   │   │   ├── matches/
+│   │   │   ├── messages/           # inbox + conversation
+│   │   │   ├── notifications/
+│   │   │   ├── players/
+│   │   │   ├── profile/
+│   │   │   ├── teams/
+│   │   │   └── tickets/            # lista, nuevo, detalle (dual-mode user/admin)
+│   │   ├── layout/                 # auth-layout, main-layout, navbar, footer
+│   │   ├── shared/                 # ui (átomos), molecules, organisms, services, utils
+│   │   ├── app.config.ts
+│   │   ├── app.routes.ts
+│   │   └── app.ts
+│   ├── environments/               # environment.ts + environment.prod.ts
+│   ├── styles.scss                 # tokens CSS globales + design system propio
+│   └── test.ts                     # entry Karma (excluido de tsconfig.app.json)
+├── e2e/
+│   ├── fixtures/                   # ApiHelpers, MailpitClient, UiHelpers
+│   └── flows/                      # 10 specs Playwright
+├── public/
+│   ├── manual-usuario.html         # Manual standalone publicado en /manual-usuario.html
+│   └── .htaccess                   # SPA fallback + cache + headers seguridad para Hostinger
+├── angular.json
+├── package.json
+├── playwright.config.ts
+├── karma.conf.js
+└── DEPLOY.md                       # Runbook deploy frontend → Hostinger
+```
 
-*Runbook* completo y reproducible en `docs/20-manual-tecnico/08-despliegue.md` del repositorio público. Resumen aquí en formato breve:
+## 7.2. Clases y elementos fundamentales
 
-1. **Esquema de base de datos.** Crear la base de datos vacía en el panel del *hosting* (`CREATE SCHEMA compapption CHARACTER SET utf8mb4`) y aplicar el script consolidado `schema-prod.sql`. Verificar con `SHOW TABLES` (24 tablas) y `DESCRIBE usuario; DESCRIBE competicion`.
-2. **Variables de entorno.** Configurar en el panel del *hosting* las variables requeridas: `DB_URL`, `DB_USER`, `DB_PASS`, `JWT_SECRET` (≥256 bits aleatorios, distinto de dev), `CLOUDINARY_CLOUD_NAME`/`API_KEY`/`API_SECRET`, `SPRING_MAIL_HOST`/`PORT`/`USERNAME`/`PASSWORD`, `CORS_ALLOWED_ORIGINS=https://compapptition.com`, `SPRING_PROFILES_ACTIVE=prod`.
-3. **Despliegue del *backend*.** `mvn clean package -DskipTests=false` → subir `target/api-<version>.jar` al *hosting* → ajustar la entrada de "aplicaciones Java" del panel → reiniciar. Verificar arranque con `curl https://api.compapptition.com/actuator/health` → `{"status":"UP"}`.
-4. **Despliegue del *frontend*.** `npm ci && npm run build -- --configuration=production` → subir `dist/compapption-front-web/` a la raíz del dominio → asegurar que el *hosting* reenvía cualquier ruta no-archivo a `index.html` (Angular hace *routing* en cliente).
-5. **DNS y email.** `A`/`CNAME` apuntando al *hosting*; `MX` para correo gestionado; `SPF` (`v=spf1 include:<hosting> -all`) y `DKIM` configurados; `DMARC` con política `quarantine` recomendado.
-6. **Verificación pre-go-live (*checklist* breve).** Variables OK, suite de *tests* verde en último *build*, *suite* E2E ejecutada al menos una vez contra *pre-prod*, `gitleaks`/`trufflehog` ejecutados sobre los repos de código, `JWT_SECRET` rotado, *backup* automático activado, plan de *rollback* escrito.
-7. **Plan de *rollback*.** *Backend*: conservar el JAR anterior; sustituirlo y reiniciar. *Frontend*: conservar la *build* anterior. Base de datos: restaurar desde el último *backup* si el cambio fue de esquema.
+### Entidades JPA principales (backend)
+
+| Entidad        | Atributos clave                                                                                                 | Relaciones                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Usuario`      | username, email, password (BCrypt), nombre, apellidos, activo, esAdminSistema, intentosFallidos, bloqueadoHasta | OneToMany → `UsuarioRolCompeticion`, OneToOne → `Jugador`, OneToMany → `EquipoManager`     |
+| `Competicion`  | nombre, deporte_id, formato (enum), estado (enum), publica, codigoInvitacion, fechaInicio/Fin, configuracion_id | OneToMany → `CompeticionEquipo`, OneToMany → `Evento`, OneToMany → `UsuarioRolCompeticion` |
+| `Equipo`       | nombre, escudoUrl, publico, codigoInvitacion, creador_id, deporte_id                                            | OneToMany → `EquipoJugador`, OneToMany → `EquipoManager`                                   |
+| `Jugador`      | nombre, apellidos, fechaNacimiento, fotoUrl, usuario_id (opcional)                                              | ManyToMany → `Equipo` vía `EquipoJugador`                                                  |
+| `Evento`       | competicion_id, fecha, jornada, fase, estado, notificadoPartido                                                 | OneToMany → `EventoEquipo` (siempre 2), OneToMany → `EstadisticaJugadorEvento`             |
+| `Conversacion` | usuarioA_id, usuarioB_id, fechaUltimoMensaje                                                                    | OneToMany → `Mensaje`                                                                      |
+| `Mensaje`      | conversacion_id, autor_id, contenido, fecha, leido                                                              | ManyToOne → `Conversacion`, ManyToOne → `Usuario`                                          |
+| `Ticket`       | usuario_id, asunto, descripcion, estado (enum), fechaCreacion, fechaActualizacion                               | ManyToOne → `Usuario`                                                                      |
+
+### Servicios principales (backend)
+
+| Servicio              | Responsabilidad                                                                           | Dependencias clave                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `AuthService`         | Registro, login, refresh, logout, recuperación password, account lockout                  | `UsuarioRepository`, `RefreshTokenRepository`, `JwtService`, `BCryptPasswordEncoder`, `EmailService` |
+| `RbacService`         | Resolución de roles por competición; expone métodos invocables desde `@PreAuthorize` SpEL | `UsuarioRolCompeticionRepository`                                                                    |
+| `CompeticionService`  | CRUD de competiciones + transiciones de estado + asignación de roles                      | `CompeticionRepository`, `RbacService`, `LogModificacionRepository`                                  |
+| `CalendarioService`   | Generador de calendario (delega en strategies por formato)                                | `EventoRepository`, generadores de cada formato                                                      |
+| `NotificacionService` | Mantiene `Map<Long, SseEmitter>` por usuario, envía notificaciones SSE                    | `NotificacionRepository`                                                                             |
+| `MensajeriaService`   | Conversaciones 1-a-1, persistencia + envío vía `NotificacionService`                      | `ConversacionRepository`, `MensajeRepository`, `NotificacionService`                                 |
+| `CloudinaryService`   | Upload server-side autenticado con validación de tipo + magic bytes                       | Cloudinary SDK                                                                                       |
+| `EmailService`        | Envío asíncrono de emails (`@Async`) con plantillas HTML                                  | `JavaMailSender`, plantillas                                                                         |
+| `TicketService`       | CRUD de tickets + cambio de estado + notificaciones a admin (email + SSE)                 | `TicketRepository`, `EmailService`, `NotificacionService`                                            |
+
+### Servicios principales (frontend)
+
+| Servicio               | Responsabilidad                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `AuthService`          | Login, refresh, logout, gestión del JWT en localStorage, _signal_ `currentUser` reactivo                            |
+| `NotificationService`  | Conexión SSE a `/notificaciones/stream`, _signal_ `notificaciones` reactivo                                         |
+| `ImageUploadService`   | Sube archivo al backend → recibe URL Cloudinary                                                                     |
+| `TourService`          | Inicia tour guiado según ruta actual; consulta `TOUR_REGISTRY`                                                      |
+| `ToastService`         | Cola de toasts con auto-dismiss configurable                                                                        |
+| `ConfirmDialogService` | Diálogo modal de confirmación con variante destructive                                                              |
+| Servicios por feature  | 13 servicios 1-a-1 con controllers backend (CompeticionService, EquipoService, EventoService, JugadorService, etc.) |
+
+### Guards e interceptores (frontend)
+
+- `auth.guard` — exige sesión válida, redirige a `/auth/login` si no hay token o caducó.
+- `admin.guard` — exige `esAdminSistema=true`, redirige a `/app/dashboard` con toast de error si no.
+- `guest.guard` — sólo en login/register; redirige a `/app/dashboard` si ya hay sesión.
+- `auth.interceptor` — añade `Authorization: Bearer <token>` a peticiones a `apiUrl`, no a otros dominios.
+- `error.interceptor` — mapea errores HTTP a mensajes user-friendly y los emite vía `ToastService`.
+- `refresh.interceptor` — _single-flight_: cuando una petición devuelve 401, dispara `/auth/refresh` y retiene las demás hasta que el nuevo token esté disponible.
 
 ---
 
-# 9. Conclusiones
+# 8. Pruebas
 
-## 9.1. Validación de los objetivos
+## 8.1. Pirámide de pruebas
 
-**OG-1 (producto).** Se ha entregado una aplicación funcional, segura y mantenible que cubre el ciclo completo de gestión de competiciones deportivas amateur, lista para desplegar en *hosting* compartido bajo el dominio `compapption.com` con base de datos MySQL gestionada, almacenamiento de imágenes en Cloudinary y correo transaccional configurado. La aplicación ha superado cuatro auditorías independientes (arquitectura *backend*, arquitectura *frontend*, seguridad *backend*, seguridad *frontend*), todas con veredicto verde tras los Sprints de mitigación documentados en D29..D34.
+El proyecto cubre las tres capas de la pirámide de tests:
 
-Recorrido por objetivos específicos:
+| Capa                           | Herramientas                                                          | Cantidad                                       | Resultado                                                         |
+| ------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| **Unit + integración backend** | JUnit 5 + Mockito + AssertJ + Testcontainers (MySQL real para flujos) | 200                                            | 200 / 200 ✅                                                      |
+| **Unit frontend**              | Karma 6.4 + Jasmine 6 + ChromeHeadless                                | 219                                            | 219 / 219 ✅                                                      |
+| **End-to-end (E2E)**           | Playwright 1.59 + Mailpit + perfil `test` del backend con BD aislada  | 14 ejecutables                                 | 14 / 14 ✅ (3 _skipped_ esperando _helpers_ de _seed_ para 0.0.2) |
+| **API REST**                   | Postman + Newman                                                      | colección con cobertura de los flujos críticos | OK                                                                |
 
-- **OE-1 (modelado del dominio).** Cumplido. El modelo relacional tiene veinticinco entidades distribuidas en cinco islas (identidad y acceso, competición y roles, equipos y plantilla, partidos y *ranking*, comunicación). Los DTOs siguen la convención `Simple` (listados) y `Detalle` (vistas individuales), nunca exponen entidades JPA al *frontend*.
-- **OE-2 (autenticación + RBAC).** Cumplido. JWT de 15 minutos + *refresh-cookie* HttpOnly de 24 horas, *single-flight* en *frontend*, *lockout* tras 5 fallos en 15 minutos, RBAC granular con cinco roles por competición + *flag* global `esAdminSistema`.
-- **OE-3 (frontend moderno).** Cumplido. Angular 21 *zoneless* con *signals*, Tailwind 4, navegación *responsive*, *design system* propio.
-- **OE-4 (defensa en profundidad).** Cumplido. *Rate limiting* con Bucket4j, validación de *magic bytes*, cabeceras HSTS/CSP/X-Frame-Options/Referrer-Policy, *honeypot* anti-bot en registro, cierre de sesión multi-pestaña.
-- **OE-5 (cobertura de tests + auditorías).** Cumplido. 200 tests unitarios verdes en *backend* (objetivo era ≥ 150), 219 tests *unit* verdes en *frontend* con *threshold* de cobertura bloqueante, 14 tests E2E con Playwright (3 con *skip* explícito esperando *helpers* de *seed* para 0.0.2), trece auditorías documentadas con veredicto verde al cierre y trazabilidad completa auditoría → decisión → Sprint de cierre.
-- **OE-6 (RGPD/LSSI).** Cumplido. Política de privacidad, aviso legal, términos de uso y *banner* informativo de *cookies* disponibles desde el primer día de apertura a usuarios externos.
-- **OE-9 (despliegue beta).** Cumplido a nivel preparatorio. La aplicación está lista para producción con perfiles `prod` con *fail-fast* de configuración, correo transaccional desde `no-reply@compapptition.com` y email legal `contacto@marionaya.com`. El *deploy* efectivo en `compapption.com` se ejecuta inmediatamente antes de la defensa.
+**Cobertura unit del frontend** medida con umbrales bloqueantes en `karma.conf.js`:
 
-**OG-2 (metodología).** Validado empíricamente como caso de estudio único, con limitaciones de generalización reconocidas en §9.4. La metodología propuesta —orquestación multiagente con Claude Code, memoria persistente en `CONTEXTO.md` + `DECISIONES.md` + `session-log.md`, y gobernanza por decisiones explícitas— ha permitido a un solo desarrollador entregar el alcance descrito en aproximadamente 75 horas de trabajo activo distribuidas en 29 sesiones productivas.
+| Métrica    | Umbral |   Real |
+| ---------- | -----: | -----: |
+| Statements |    80% | 84.87% |
+| Branches   |    60% | 62.93% |
+| Functions  |    78% | 81.32% |
+| Lines      |    80% | 86.19% |
 
-Recorrido por objetivos específicos:
+Los umbrales actúan como _ratchet_: cualquier _commit_ que reduzca la cobertura por debajo de los mínimos rompe el _build_.
 
-- **OE-7 (sistema multiagente).** Cumplido. Trece agentes vigentes organizados por fase del ciclo del código (3 *designers* + 3 *implementers* + 1 *reviewer* + 4 auditores + 2 utilidad), diez comandos *slash* y tres reglas globales. El sistema completo está documentado y publicado bajo licencia MIT en `.claude-system/` para permitir su reutilización.
-- **OE-8 (trazabilidad de decisiones).** Cumplido. Cuarenta y una decisiones registradas (D01..D41) con motivación, alternativas evaluadas y consecuencias. Casos de reversión (D14 → D15) y corrección retrospectiva (D41) están documentados sin maquillaje, lo que constituye evidencia de un proceso real, no de una narrativa idealizada.
+## 8.2. Auditorías como capa adicional de calidad
 
-**Grado de cumplimiento global.** De los nueve objetivos específicos planteados al inicio del proyecto, los nueve se cumplen con la profundidad esperada. Los hallazgos de auditoría diferidos post-defensa (T5.1, T5.2, A-4, S-27, S-37) están registrados como deuda técnica conocida con justificación, no como omisiones.
+Más allá de los _tests_ automatizados, el proyecto incorpora un mecanismo distintivo: **auditorías recurrentes ejecutadas por agentes especializados**, descritas en §4.1 (subsección "Metodología IA-céntrica"). Las auditorías producen informes en `docs/auditorias/` con hallazgos clasificados por severidad (crítico, alto, medio, bajo) y trazabilidad explícita auditoría → decisión → Sprint de cierre.
 
-La validación de la tesis de OG-2 se desarrolla en §9.2.
+|   # | Foco                                               | Tipo     | Veredicto al cierre |
+| --: | -------------------------------------------------- | -------- | :-----------------: |
+|   1 | Arquitectura _backend_                             | Original |         🟢          |
+|   2 | Arquitectura _frontend_                            | Original |         🟢          |
+|   3 | Seguridad _backend_                                | Original |         🟢          |
+|   4 | Seguridad _frontend_                               | Original |         🟢          |
+|   5 | _Endpoints_ en uso (A4)                            | Análisis |         n/a         |
+|   6 | Re-auditoría seguridad post-Sprint 0               | Re-audit |         🟢          |
+|   7 | Re-auditoría seguridad post-Sprint 1               | Re-audit |         🟢          |
+|   8 | Re-auditoría seguridad post-Sprint 2               | Re-audit |         🟢          |
+|   9 | Re-auditoría seguridad post-Sprint 4               | Re-audit |         🟢          |
+|  10 | Re-auditoría seguridad _frontend_ post-Sprint 4    | Re-audit |         🟢          |
+|  11 | Re-auditoría arquitectura _backend_ post-Sprint 3  | Re-audit |         🟢          |
+|  12 | Re-auditoría arquitectura _backend_ post-Sprint 5  | Re-audit |         🟢          |
+|  13 | Re-auditoría arquitectura _frontend_ post-Sprint 5 | Re-audit |         🟢          |
 
-## 9.2. La tesis IA-céntrica, validada
+Cinco hallazgos no críticos quedan diferidos al _roadmap_ post-defensa, todos registrados con justificación explícita y no como omisiones: el refactor de los dos _god-services_ del _backend_ (`EventoService` con 884 LoC y `CompeticionService` con 715 LoC) por el riesgo de regresión frente al valor incremental antes de defensa; la reducción del `CascadeType.ALL` a `{PERSIST, MERGE}` con introducción de _soft-delete_ generalizado en JPA, riesgo teórico sin _exploit_ activo en producción _beta_; la re-verificación del email al cambiarlo, una mejora de _defense in depth_ sin impacto en la integridad de la cuenta; y la unificación de los mensajes de error en el _endpoint_ de registro, que actualmente diferencia "_username_ duplicado" de "email duplicado" y permite enumeración de cuentas a un atacante motivado.
 
-El argumento central del TFG —que un desarrollo asistido por agentes bien orquestado permite a una sola persona alcanzar niveles de calidad de un equipo pequeño en una fracción del tiempo— queda **validado empíricamente** por las métricas del propio proyecto:
+## 8.3. Cumplimiento legal verificado
 
-- 26 sesiones, ≈75 horas humanas totales (≈175 min × 26).
-- 200 tests verdes, 13 auditorías en verde, 41 decisiones documentadas.
-- *Stack* moderno (Spring Boot 4, Angular 21 *zoneless*).
-- Cumplimiento RGPD/LSSI desde el primer día de apertura.
-- Defensa en profundidad real (no decorativa).
-
-Comparado con las estimaciones clásicas de esfuerzo para proyectos de *scope* equivalente, esta entrega supone una reducción significativa del tiempo total de desarrollo respecto a lo que tradicionalmente requeriría coordinación entre varios miembros de un equipo durante varios meses. La tesis no afirma que la IA *sustituya* al ingeniero, sino que **un ingeniero con un sistema de orquestación maduro produce, con su mismo criterio, un alcance que sería difícil de abordar en solitario sin estas herramientas**. La cuantificación precisa de ese factor exigiría una metodología comparativa formal (réplicas con equipos de control, métricas de productividad estandarizadas y sectores comparables) que excede el alcance de un caso de estudio único; aquí se aporta evidencia cualitativa y un proceso reproducible que invitan a esa replicación.
-
-Este resultado tiene implicaciones para la gestión de proyectos *software*: la unidad operativa puede ya no ser "el equipo de seis", sino "el ingeniero con su flujo de agentes". El TFG no agota el debate, pero aporta un caso de estudio completo donde discutirlo.
-
-## 9.3. Lecciones aprendidas
-
-- **La memoria es lo crítico.** El ingrediente diferencial frente a flujos asistidos clásicos no es el modelo, sino la disciplina de mantener un estado consultable entre sesiones.
-- **Las auditorías recurrentes no son opcionales.** Sin ellas, el desarrollo agéntico tiende a derivar a sobre-ingeniería y a inseguridad sutil.
-- **Las reglas valen más que los *prompts*.** Lo que se escribe una vez en `.claude/rules/` se aplica para siempre; lo que se dice en un *prompt* sólo dura una sesión.
-- **El *commit log* no sustituye a `DECISIONES.md`.** Los *commits* registran el *qué*; las decisiones registran el *por qué*.
-- **El humano sigue siendo el árbitro.** La autonomía de los agentes está acotada por la confianza ganada caso a caso, no concedida de entrada.
-
-## 9.4. Limitaciones del trabajo
-
-- El TFG entrega 0.0.1, no un producto comercial. Faltan capas operativas (observabilidad, CI/CD, BDR, *multi-tenancy*) discutidas en §9.5.
-- La metodología se valida con un caso. Generalizar a equipos o dominios distintos requiere replicación.
-- La dependencia de un servicio comercial concreto (API de Anthropic) introduce un riesgo operacional que un proyecto crítico debería mitigar (modelos *self-hosted*, multi-vendor).
-
-## 9.5. Líneas futuras
-
-Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección "Líneas futuras"). Resumen por capa:
-
-- **Testing y calidad:** Sprint 6 (tests Angular F10), tests E2E con Playwright, refactor de *god-services*, auditoría WCAG completa.
-- **Operaciones:** *pipeline* CI/CD, observabilidad (APM, métricas Prometheus, OpenTelemetry), *alerting*, BDR automatizada, contenerización.
-- **Seguridad:** cierre de hallazgos diferidos, SPF/DKIM/DMARC, *pen-test* externo, 2FA opcional.
-- **Producto:** *frontend* móvil Ionic (Fase 4 prevista no iniciada), *tour* tutorial extendido, exportación de datos, internacionalización i18n, *multi-tenancy* real.
-- **IA y desarrollo:** empaquetar el sistema de agentes como *framework* reutilizable conectado con `Choreon` y `Task-aware-pointer`; pipeline de auditorías programadas en CI.
+- **RGPD**: Política de Privacidad publicada en `/legal/privacidad`. Responsable identificado (Mario Naya de Luis). Cesionarios declarados (Cloudinary EE. UU. con DPA estándar, Hostinger UE). Plazo de conservación documentado. Derechos ARCO + portabilidad indicados.
+- **LSSI-CE**: Aviso Legal en `/legal/aviso-legal` con titularidad, naturaleza académica del servicio, limitación de responsabilidad, propiedad intelectual y jurisdicción aplicable.
+- **Cookies**: _Banner_ informativo en primer acceso (no consent layer porque no se usan cookies de tracking ni analytics, sólo cookie HttpOnly funcional para _refresh token_).
+- **Términos de Uso**: aceptación obligatoria al registrarse mediante checkbox vinculado a `/legal/terminos`.
 
 ---
 
-# 10. Bibliografía
+# 9. Generación del JavaDoc
 
-> *Las referencias se listan agrupadas por categoría. El estilo de citación se ajustará al exigido por el centro en la entrega final (APA 7.ª o IEEE).*
+El backend se documenta automáticamente con **Javadoc** generado por el plugin `maven-javadoc-plugin 3.10.1`, configurado en `pom.xml`:
+
+```xml
+<plugin>
+    <artifactId>maven-javadoc-plugin</artifactId>
+    <version>3.10.1</version>
+    <configuration>
+        <source>21</source>
+        <doclint>none</doclint>
+        <failOnError>false</failOnError>
+        <show>protected</show>
+        <windowtitle>Compapptition API · documentación técnica</windowtitle>
+        <doctitle>Compapptition API · v${project.version}</doctitle>
+        <bottom>TFG · Mario Naya de Luis · 2026</bottom>
+    </configuration>
+</plugin>
+```
+
+**Generación local**:
+
+```bash
+cd ~/Desktop/compapptition/api
+./mvnw javadoc:javadoc
+# Salida: target/reports/apidocs/index.html (≈ 8 MB / 559 ficheros HTML)
+```
+
+**Generación de JAR autocontenido** (entregable offline):
+
+```bash
+./mvnw javadoc:jar
+# Salida: target/api-0.0.1-SNAPSHOT-javadoc.jar (descomprimir y abrir index.html)
+```
+
+**Publicación online** (planificada como línea pre-defensa): un workflow de GitHub Actions en el repositorio `compapptition/api` ejecuta `mvn javadoc:javadoc` en cada _push_ a `main` y publica la salida en GitHub Pages, accesible en `https://marionaya.github.io/api/`. Esto permite enlazar la documentación generada desde esta memoria sin mantener manualmente _snapshots_ de archivos.
+
+**Frontend equivalente: Compodoc**
+
+El equivalente para el frontend Angular es **Compodoc**, que genera documentación HTML navegable a partir del _typedoc_ + comentarios JSDoc:
+
+```bash
+cd ~/Desktop/compapptition/front-web
+npm run compodoc           # Salida: documentation/ (≈ 16 MB / 287 ficheros)
+npm run compodoc:serve     # Sirve en http://localhost:8080
+```
+
+Compodoc autodetecta servicios, componentes, módulos, rutas y dependencias del proyecto Angular, generando una vista navegable con dependencias graficadas. Se publica en GitHub Pages del repositorio frontend siguiendo el mismo patrón que el Javadoc del backend.
+
+---
+
+# 10. Generación y descripción de ejecutables
+
+## 10.1. Backend (JAR ejecutable)
+
+El backend se empaqueta como **JAR autocontenido** con Spring Boot Maven Plugin (_fat JAR_ con todas las dependencias incluidas):
+
+```bash
+cd ~/Desktop/compapptition/api
+./mvnw clean package            # genera target/api-0.0.1-SNAPSHOT.jar (~50 MB)
+java -jar target/api-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+```
+
+El JAR incluye Tomcat embebido y arranca en el puerto 8080 por defecto (sobreescribible con `--server.port=$PORT`, lo que aprovecha Railway al inyectar `$PORT` dinámicamente).
+
+**Variables de entorno requeridas** para el arranque en perfil prod (16 variables):
+
+```
+SPRING_PROFILES_ACTIVE=prod
+DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS
+JWT_SECRET (256 bits BASE64), JWT_ACCESS_TOKEN_EXPIRATION, JWT_REFRESH_TOKEN_EXPIRATION
+MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD
+SUPPORT_ADMIN_EMAIL
+FRONTEND_URL (debe coincidir con el origen del frontend desplegado, sin localhost)
+CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET, CLOUDINARY_FOLDER
+```
+
+**Despliegue en Railway** (plan _hobby_ €5/mes):
+
+1. `Procfile` y `system.properties` en la raíz del repo definen comando de arranque y versión Java 21.
+2. Railway detecta automáticamente Spring Boot Maven (Nixpacks autodetect) y compila con `mvn package`.
+3. Conexión del repo desde el panel Railway (Deploy from GitHub → `MarioNaya/api`).
+4. Variables de entorno se setean en el panel Railway → pestaña Variables.
+5. Cada `git push` a `main` dispara un nuevo build + deploy automático.
+6. SSL automático (Let's Encrypt) al asignar el dominio personalizado `api.compapptition.com` mediante CNAME desde DNS de Hostinger.
+
+## 10.2. Frontend (bundle estático)
+
+El frontend se compila a un _bundle_ estático servible por cualquier servidor HTTP:
+
+```bash
+cd ~/Desktop/compapptition/front-web
+npm run build
+# Salida: dist/compapptition-front-web/browser/ (≈ 1.3 MB total, 0 source maps en prod)
+```
+
+El _bundle_ incluye:
+
+- `index.html` (≈ 27 KB) con CSP meta y enlaces a chunks hasheados.
+- ~80 chunks `chunk-XXXXXXXX.js` y `chunk-XXXXXXXX.css` con _hash_ en el nombre.
+- `manual-usuario.html` (≈ 37 KB) servido como asset estático.
+- `.htaccess` (≈ 6 KB) con _fallback_ SPA, headers de cache y headers de seguridad para Apache de Hostinger.
+- Imágenes y fuentes en `assets/` con cache largo.
+
+**Despliegue en Hostinger compartido**:
+
+1. Subida del contenido de `dist/compapptition-front-web/browser/` a `public_html/` mediante File Manager o FTP.
+2. El `.htaccess` configura _rewrite_ para _fallback_ SPA: cualquier ruta que no sea fichero físico cae a `index.html`, dejando que Angular Router se encargue del routing.
+3. Excepción: `/manual-usuario.html` se sirve tal cual (asset estático).
+4. SSL Let's Encrypt activado desde el panel Hostinger → SSL → Instalar SSL.
+5. DNS: registro `A` `compapptition.com` → IP del hosting; CNAME `api.compapptition.com` → URL de Railway.
+
+El runbook completo de deploy del frontend vive en `front-web/DEPLOY.md` con verificaciones post-deploy (`curl` a rutas SPA + asset estático + headers de seguridad presentes).
+
+## 10.3. Suite E2E reproducible
+
+La suite _end-to-end_ del frontend requiere arrancar localmente:
+
+1. Backend con perfil `test` (`mvn spring-boot:run -Dspring-boot.run.profiles=test`).
+2. Servicios Docker (MySQL puerto 3307 + Mailpit) vía `docker compose -f docker-compose.test.yml up -d` desde el repo backend.
+3. Frontend en `localhost:4200` (`npm start`).
+4. `npm run e2e` ejecuta los 14 _flows_ de Playwright contra la app real.
+
+El perfil `test` del backend activa el `TestOnlyController` (anotado con `@Profile("test")`) que expone un endpoint `/test-only/reset` para limpiar la BD entre tests con `TRUNCATE` + reseed del admin canónico. Doble defensa: anotación `@Profile("test")` + chequeo en SecurityConfig que sólo permite `/test-only/**` cuando el perfil activo es `test`.
+
+---
+
+# 11. Manual de usuario
+
+El manual de usuario completo es un **documento HTML _standalone_ con tema claro** que se sirve junto a la aplicación en `https://compapptition.com/manual-usuario.html` y se incluye en el bundle (≈ 37 KB). Está accesible:
+
+- Desde el _navbar_ principal de la app: _dropdown_ "Ayuda" → "Manual de usuario" (abre en pestaña nueva).
+- Desde el _dropdown_ del avatar: ítem "Manual de usuario".
+- Directamente por URL: `https://compapptition.com/manual-usuario.html` (no requiere autenticación).
+
+**Estructura del manual**
+
+1. Bienvenida y para qué sirve Compapptition.
+2. Inicio rápido (registro, primer login, dashboard).
+3. Crear mi primera competición (liga / _playoff_ / mixta).
+4. Gestionar equipos y jugadores.
+5. Calendario y partidos (programar, cargar resultado, eventos por jugador).
+6. Estadísticas y clasificación.
+7. Mensajería 1-a-1 y notificaciones (SSE en tiempo real).
+8. Perfil y configuración.
+9. Invitaciones por email.
+10. FAQ (errores frecuentes, qué hacer si…).
+11. Contacto y soporte (sistema de tickets in-app + email de soporte).
+
+**Diferenciación visual** intencional respecto a la app: tema claro (fondo `#FFFFFF`/`#F8F4EE`, texto `#1A1A1A`, _accent_ `#FF7A1A` en _headers_) frente al tema oscuro de la app, para que el lector tenga clara separación entre "estoy leyendo documentación" y "estoy usando la app". Sin frameworks JS — sólo HTML + CSS inline + anclas internas + `<details>` para FAQ. Imprimible decentemente desde el navegador (Chromium → Print → PDF).
+
+La versión anterior del manual (febrero 2026, pre-Sprint F9 / pre-mensajería / pre-Cloudinary) se conserva como `archive/manuales-legacy/MANUAL_USUARIO.legacy-feb2026.md` en el repo público de documentación con encabezado "[LEGACY · NO USAR]" para preservar trazabilidad documental.
+
+---
+
+# 12. Desarrollo evolutivo de la aplicación
+
+_Roadmap_ de evolución del producto desde la versión 0.0.1 entregada hacia un producto comercial. Lo aplazado responde a selección consciente de alcance para entregar una _beta_ defendible en plazo, no a falta de criterio técnico.
+
+## 12.1. Capa de testing y calidad
+
+- **Cierre de los 3 tests E2E _skipped_** (esperando _helpers_ de seed para 0.0.2).
+- **Refactor de god-services** del _backend_ (`EventoService`, 884 LoC; `CompeticionService`, 715 LoC), diferido por riesgo de regresión frente al valor incremental antes de defensa. Desacoplar en colaboradores especializados (extracción de _checkers_, _strategies_ y _builders_).
+- **Auditoría de accesibilidad WCAG 2.2 AA completa**: navegación por teclado exhaustiva, contraste, lectores de pantalla, _focus traps_ en modales.
+- **Visual regression testing** (Chromatic / Percy / Playwright snapshots) sobre componentes clave del design system.
+
+## 12.2. Capa de operaciones / DevOps
+
+- **Pipeline CI/CD completo** (planificado para entregarse antes de defensa): GitHub Actions con build + tests + deploy automatizado a Railway (backend) y Hostinger (frontend) + workflows de Javadoc/Compodoc → GitHub Pages.
+- **Observabilidad de producción**: APM (Sentry / New Relic / Datadog) para errores y performance, métricas con Prometheus + dashboard Grafana, trazas distribuidas con OpenTelemetry.
+- **Alerting + on-call dashboard** — alertas por Slack/Telegram sobre 5xx sostenido, latencia P99 alta, lockouts masivos, errores SMTP.
+- **BDR automatizado** — `mysqldump` programado, retención 30 días, prueba de restauración trimestral documentada.
+- **Migrations versionadas** con Flyway o Liquibase — sustituir el sistema actual de scripts SQL numerados manuales.
+- **Containerización con Docker + docker-compose** — facilita reproducibilidad local y abre la puerta a orquestación si el producto crece.
+
+## 12.3. Capa de seguridad (deuda diferida + extensión)
+
+- **Cerrar los tres hallazgos diferidos de auditoría**: reducción de `CascadeType.ALL` a `{PERSIST, MERGE}` con _soft-delete_ generalizado (arquitectura _backend_); exigir re-verificación del email al cambiarlo; unificar el mensaje de error de `/auth/registro` para que no diferencie _username_ duplicado de email duplicado (cierra enumeración de cuentas).
+- **SPF / DKIM / DMARC en dominio Hostinger** completo y verificado.
+- **Pen-test externo** — auditoría de un tercero independiente sobre el deploy beta.
+- **Rate limit por usuario autenticado**, no sólo por IP — Bucket4j ya está integrado, sólo falta clave por _subject_.
+- **Refresh token rotation con familia** — detectar reuso de refresh tokens para invalidar la familia entera.
+- **2FA opcional** (TOTP por app autenticadora estilo Google Authenticator).
+- **Migración a _signed direct upload_ de Cloudinary** — el _backend_ dejaría de proxar bytes; el _frontend_ subiría directamente a Cloudinary con una firma corta emitida por el _backend_. Trade-off discutido en §4.1 (Fase 5) y D43.
+
+## 12.4. Capa de producto
+
+- **Frontend mobile Ionic** (Fase 4 nunca iniciada en este módulo) — la app web ya está montada para reaprovechar capa de servicios; queda construir páginas Ionic con `NgModule` (D17 marcaba este patrón) y empaquetar para Android/iOS vía Capacitor.
+- **Tour tutorial extendido** — el `TourService` actual tiene un _registry_ pequeño; ampliarlo a más rutas y añadir flag `tour_completed` en `Usuario` para que se dispare automáticamente en primer login.
+- **Internacionalización i18n** — el frontend tiene `LOCALE_ID 'es'` cableado; abrir a inglés y catalán implicaría `@angular/localize` + extracción de strings + traducción.
+- **Notificaciones push** — extender el actual SSE con Web Push API (browser) y FCM (móvil cuando exista app Ionic).
+- **Multi-tenancy real** — convertir a SaaS implica modelo `Organizacion` con aislamiento de datos por _tenant_, planes, _billing_.
+- **Plantillas de competición** — guardar configuraciones reutilizables.
+- **Exportación de datos** (CSV/PDF de clasificaciones, calendarios, estadísticas) — además de utilidad de producto, refuerza el derecho de portabilidad RGPD.
+- **Integración con calendarios externos** (`.ics export` de partidos para Google/Apple/Outlook Calendar).
+
+## 12.5. Capa de IA y desarrollo (lo que conecta con el perfil profesional)
+
+- **Empaquetar el sistema de agentes como framework reutilizable**: extraer `.claude-system/` a un repositorio independiente, parametrizable por proyecto. Conecta naturalmente con `Choreon-framework` y `Task-aware-pointer`.
+- **Sistema de evaluación automática de salida de agentes** (_evals_) — validar que cada agente produce output en el formato esperado, con _assertions_ de calidad medibles.
+- **Pipeline de auditorías programadas** — los agentes auditores ejecutándose en CI sobre cada PR, no sólo manualmente al final de un Sprint.
+- **Memoria estructurada del proyecto en formato consultable** (vector store sobre `decisiones/` + `auditorias/` + `planes/`) para que sesiones futuras consulten antes de proponer cambios.
+
+---
+
+# 13. Bibliografía y documentación de referencia
+
+Referencias agrupadas por categoría.
 
 **Documentación técnica oficial**
 
@@ -864,9 +867,9 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 - MapStruct: Java bean mappings, the easy way! <https://mapstruct.org/documentation/>
 - JJWT: Java JWT — JSON Web Token for Java and Android. <https://github.com/jwtk/jjwt>
 - Bucket4j Documentation. <https://bucket4j.com/>
-- Tailwind CSS Documentation. <https://tailwindcss.com/docs>
 - Cloudinary Programmable Media Documentation. <https://cloudinary.com/documentation>
 - Testcontainers for Java. <https://java.testcontainers.org/>
+- Playwright Documentation. <https://playwright.dev/docs/intro>
 
 **Estándares y normativa**
 
@@ -879,18 +882,18 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 
 **Literatura sobre desarrollo asistido por IA**
 
-- Anthropic. *Building effective agents*. <https://www.anthropic.com/engineering/building-effective-agents>
-- Anthropic. *Claude Code documentation*. <https://docs.claude.com/en/docs/claude-code/>
-- Weng, L. *LLM Powered Autonomous Agents*. <https://lilianweng.github.io/posts/2023-06-23-agent/>
+- Anthropic. _Building effective agents_. <https://www.anthropic.com/engineering/building-effective-agents>
+- Anthropic. _Claude Code documentation_. <https://docs.claude.com/en/docs/claude-code/>
+- Weng, L. _LLM Powered Autonomous Agents_. <https://lilianweng.github.io/posts/2023-06-23-agent/>
 - Willison, S. Ensayos diversos sobre desarrollo asistido por LLM. <https://simonwillison.net/>
-- Huyen, C. *AI Engineering: Building Applications with Foundation Models*. O'Reilly, 2025.
+- Huyen, C. _AI Engineering: Building Applications with Foundation Models_. O'Reilly, 2025.
 - Schmid, P. Artículos diversos sobre sistemas agénticos. <https://www.philschmid.de/>
 
 **Sistemas agénticos y memoria persistente**
 
-- Cline. *Memory Bank documentation*. <https://docs.cline.bot/>
+- Cline. _Memory Bank documentation_. <https://docs.cline.bot/>
 - mem0 documentation. <https://docs.mem0.ai/>
-- Anthropic. *Model Context Protocol (MCP) specification*. <https://modelcontextprotocol.io/>
+- Anthropic. _Model Context Protocol (MCP) specification_. <https://modelcontextprotocol.io/>
 
 **Comparativas y casos de aplicaciones similares**
 
@@ -900,191 +903,197 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 
 ---
 
-# 11. Anexos
+# Anexos
 
-## Anexo A. Catálogo de requisitos
+## Anexo A. Catálogo extendido de requisitos
 
-> *Subset representativo de los requisitos funcionales (RF) y no funcionales (RNF) que han guiado la implementación de 0.0.1. La trazabilidad completa entre requisito → decisión → Sprint → test vive en `DECISIONES.md` y `docs/auditorias/`. Estado: I (implementado), D (diferido a roadmap post-defensa), R (reservado a 0.0.2). Prioridad: A (alta), M (media), B (baja). Verificación: T (test), A (auditoría), M (smoke manual).*
+Subset representativo de los requisitos funcionales (RF) y no funcionales (RNF) que han guiado la implementación de 0.0.1.
+
+- **Estado:** I (implementado), D (diferido a _roadmap_ post-defensa), R (reservado a 0.0.2).
+- **Prioridad:** A (alta), M (media), B (baja).
+- **Verificación:** T (test), A (auditoría), M (smoke manual).
 
 ### A.1. Requisitos funcionales
 
 #### Autenticación y cuentas (RF-AUT)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-AUT-01 | El usuario puede registrarse con *username*, email y contraseña sujetos a validación (8+ caracteres, una mayúscula, un dígito). | A | I | T, A |
-| RF-AUT-02 | El sistema rechaza registros con *username* o email duplicados con mensajes diferenciados al usuario legítimo y respuesta neutra a *bots* (honeypot). | A | I | T, A |
-| RF-AUT-03 | El usuario puede iniciar sesión con *username* o email + contraseña, recibiendo *access* JWT de 15 min y *refresh* en cookie HttpOnly de 24 h. | A | I | T |
-| RF-AUT-04 | Tras 5 intentos fallidos en 15 min, el sistema bloquea la cuenta 15 min y notifica al usuario por email. | A | I | T |
-| RF-AUT-05 | El usuario puede cerrar sesión, lo que invalida el *refresh token* y notifica al resto de pestañas abiertas. | A | I | T, M |
-| RF-AUT-06 | El usuario puede solicitar recuperación de contraseña por email; el *token* es de un solo uso y caduca a las 24 h. | A | I | T |
-| RF-AUT-07 | El sistema rota el *refresh token* en cada `/auth/refresh`, invalidando el anterior. | A | I | T, A |
-| RF-AUT-08 | El *frontend* implementa *single-flight* en el *interceptor* de *refresh* para evitar carreras de tokens. | A | I | T |
+| ID        | Requisito                                                                                                                                             | Prio | Estado | Verif. |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-AUT-01 | El usuario puede registrarse con _username_, email y contraseña sujetos a validación (8+ caracteres, una mayúscula, un dígito).                       |  A   |   I    |  T, A  |
+| RF-AUT-02 | El sistema rechaza registros con _username_ o email duplicados con mensajes diferenciados al usuario legítimo y respuesta neutra a _bots_ (honeypot). |  A   |   I    |  T, A  |
+| RF-AUT-03 | El usuario puede iniciar sesión con _username_ o email + contraseña, recibiendo _access_ JWT de 15 min y _refresh_ en cookie HttpOnly de 24 h.        |  A   |   I    |   T    |
+| RF-AUT-04 | Tras 5 intentos fallidos en 15 min, el sistema bloquea la cuenta 15 min y notifica al usuario por email.                                              |  A   |   I    |   T    |
+| RF-AUT-05 | El usuario puede cerrar sesión, lo que invalida el _refresh token_ y notifica al resto de pestañas abiertas.                                          |  A   |   I    |  T, M  |
+| RF-AUT-06 | El usuario puede solicitar recuperación de contraseña por email; el _token_ es de un solo uso y caduca a las 24 h.                                    |  A   |   I    |   T    |
+| RF-AUT-07 | El sistema rota el _refresh token_ en cada `/auth/refresh`, invalidando el anterior.                                                                  |  A   |   I    |  T, A  |
+| RF-AUT-08 | El _frontend_ implementa _single-flight_ en el _interceptor_ de _refresh_ para evitar carreras de tokens.                                             |  A   |   I    |   T    |
 
 #### Usuario y perfil (RF-USU)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-USU-01 | El usuario puede consultar y editar su perfil (nombre, apellidos, email, fecha de nacimiento). | A | I | T, M |
-| RF-USU-02 | El usuario puede subir y cambiar su foto de perfil con validación de tipo real (*magic bytes*) y tamaño. | A | I | T |
-| RF-USU-03 | El usuario puede cambiar su contraseña verificando la anterior. | A | I | T |
-| RF-USU-04 | El usuario puede consultar las competiciones en las que participa, agrupadas por rol. | A | I | T, M |
+| ID        | Requisito                                                                                                                           | Prio | Estado | Verif. |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-USU-01 | El usuario puede consultar y editar su perfil (nombre, apellidos, email, fecha de nacimiento).                                      |  A   |   I    |  T, M  |
+| RF-USU-02 | El usuario puede subir y cambiar su foto de perfil con validación de tipo real (_content-type whitelist_ + _magic bytes_) y tamaño. |  A   |   I    |   T    |
+| RF-USU-03 | El usuario puede cambiar su contraseña verificando la anterior.                                                                     |  A   |   I    |   T    |
+| RF-USU-04 | El usuario puede consultar las competiciones en las que participa, agrupadas por rol.                                               |  A   |   I    |  T, M  |
 
 #### Control de acceso (RF-RBAC)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-RBAC-01 | El sistema soporta cinco roles por competición (`ADMIN_COMPETICION`, `ARBITRO`, `MANAGER_EQUIPO`, `JUGADOR`, `INVITADO`) más el *flag* global `esAdminSistema`. | A | I | T, A |
-| RF-RBAC-02 | Cada *endpoint* sensible declara su política con `@PreAuthorize` y `RbacService` evalúa el contexto en cada petición. | A | I | T, A |
-| RF-RBAC-03 | El JWT incluye la lista resumida de competiciones del usuario con su rol para que el *frontend* refleje permisos sin consultar al *backend*. | M | I | T |
-| RF-RBAC-04 | Un mismo usuario puede tener distinto rol en distintas competiciones. | A | I | T |
+| ID         | Requisito                                                                                                                                                       | Prio | Estado | Verif. |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-RBAC-01 | El sistema soporta cinco roles por competición (`ADMIN_COMPETICION`, `ARBITRO`, `MANAGER_EQUIPO`, `JUGADOR`, `INVITADO`) más el _flag_ global `esAdminSistema`. |  A   |   I    |  T, A  |
+| RF-RBAC-02 | Cada _endpoint_ sensible declara su política con `@PreAuthorize` y `RbacService` evalúa el contexto en cada petición.                                           |  A   |   I    |  T, A  |
+| RF-RBAC-03 | El JWT incluye la lista resumida de competiciones del usuario con su rol para que el _frontend_ refleje permisos sin consultar al _backend_.                    |  M   |   I    |   T    |
+| RF-RBAC-04 | Un mismo usuario puede tener distinto rol en distintas competiciones.                                                                                           |  A   |   I    |   T    |
 
 #### Competiciones (RF-COMP)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-COMP-01 | Un `ADMIN_SISTEMA` puede crear competiciones; un `ADMIN_COMPETICION` puede editarlas dentro de las suyas. | A | I | T |
-| RF-COMP-02 | Cada competición soporta cuatro formatos: `LIGA`, `LIGA_IDA_VUELTA`, `PLAYOFF`, `LIGA_PLAYOFF`, `GRUPOS_PLAYOFF`. | A | I | T |
-| RF-COMP-03 | Las competiciones tienen estados (`BORRADOR`, `INSCRIPCION`, `EN_CURSO`, `FINALIZADA`) con transiciones controladas. | A | I | T |
-| RF-COMP-04 | Las competiciones pueden ser públicas o privadas. Las privadas requieren código de invitación de 8 caracteres único. | A | I | T |
-| RF-COMP-05 | Una competición en `BORRADOR` permite editar inscripciones; tras `EN_CURSO`, las inscripciones quedan congeladas (cierre playoff bloqueado salvo "Reabrir" explícito). | A | I | T, A |
+| ID         | Requisito                                                                                                                                                              | Prio | Estado | Verif. |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-COMP-01 | Un `ADMIN_SISTEMA` puede crear competiciones; un `ADMIN_COMPETICION` puede editarlas dentro de las suyas.                                                              |  A   |   I    |   T    |
+| RF-COMP-02 | Cada competición soporta cuatro formatos: `LIGA`, `LIGA_IDA_VUELTA`, `PLAYOFF`, `LIGA_PLAYOFF`, `GRUPOS_PLAYOFF`.                                                      |  A   |   I    |   T    |
+| RF-COMP-03 | Las competiciones tienen estados (`BORRADOR`, `INSCRIPCION`, `EN_CURSO`, `FINALIZADA`) con transiciones controladas.                                                   |  A   |   I    |   T    |
+| RF-COMP-04 | Las competiciones pueden ser públicas o privadas. Las privadas requieren código de invitación de 8 caracteres único.                                                   |  A   |   I    |   T    |
+| RF-COMP-05 | Una competición en `BORRADOR` permite editar inscripciones; tras `EN_CURSO`, las inscripciones quedan congeladas (cierre playoff bloqueado salvo "Reabrir" explícito). |  A   |   I    |  T, A  |
 
 #### Equipos (RF-EQ)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-EQ-01 | El usuario puede crear un equipo, lo que le otorga rol `MANAGER_EQUIPO` automáticamente. | A | I | T |
-| RF-EQ-02 | El equipo puede ser público o privado, con `codigoInvitacion` único de 8 caracteres si es privado. | A | I | T |
-| RF-EQ-03 | El `MANAGER_EQUIPO` puede inscribir su equipo en competiciones abiertas a inscripción. | A | I | T |
-| RF-EQ-04 | El `MANAGER_EQUIPO` puede subir el escudo del equipo a Cloudinary (server-side autenticado). | M | I | T |
+| ID       | Requisito                                                                                          | Prio | Estado | Verif. |
+| -------- | -------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-EQ-01 | El usuario puede crear un equipo, lo que le otorga rol `MANAGER_EQUIPO` automáticamente.           |  A   |   I    |   T    |
+| RF-EQ-02 | El equipo puede ser público o privado, con `codigoInvitacion` único de 8 caracteres si es privado. |  A   |   I    |   T    |
+| RF-EQ-03 | El `MANAGER_EQUIPO` puede inscribir su equipo en competiciones abiertas a inscripción.             |  A   |   I    |   T    |
+| RF-EQ-04 | El `MANAGER_EQUIPO` puede subir el escudo del equipo a Cloudinary (server-side autenticado).       |  M   |   I    |   T    |
 
 #### Jugadores y vinculaciones (RF-JUG, RF-INV)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-JUG-01 | El `MANAGER_EQUIPO` puede añadir jugadores a la plantilla de su equipo (registrados o "fantasma" pendientes de vincular). | A | I | T |
-| RF-JUG-02 | Un jugador puede ser dado de baja del equipo por su `MANAGER_EQUIPO`. | A | I | T, M |
-| RF-INV-01 | El `MANAGER_EQUIPO` puede invitar jugadores por email o *username*; la invitación caduca por defecto a los 7 días. | A | I | T |
-| RF-INV-02 | El destinatario puede aceptar o rechazar la invitación; aceptar genera la vinculación con doble validación cuando aplica. | A | I | T |
-| RF-INV-03 | Las invitaciones aceptadas tras la fecha de inscripción cerrada se rechazan en cascada. | A | I | T, A |
+| ID        | Requisito                                                                                                                 | Prio | Estado | Verif. |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-JUG-01 | El `MANAGER_EQUIPO` puede añadir jugadores a la plantilla de su equipo (registrados o "fantasma" pendientes de vincular). |  A   |   I    |   T    |
+| RF-JUG-02 | Un jugador puede ser dado de baja del equipo por su `MANAGER_EQUIPO`.                                                     |  A   |   I    |  T, M  |
+| RF-INV-01 | El `MANAGER_EQUIPO` puede invitar jugadores por email o _username_; la invitación caduca por defecto a los 7 días.        |  A   |   I    |   T    |
+| RF-INV-02 | El destinatario puede aceptar o rechazar la invitación; aceptar genera la vinculación con doble validación cuando aplica. |  A   |   I    |   T    |
+| RF-INV-03 | Las invitaciones aceptadas tras la fecha de inscripción cerrada se rechazan en cascada.                                   |  A   |   I    |  T, A  |
 
 #### Calendario y partidos (RF-CAL, RF-EVT)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-CAL-01 | El `ADMIN_COMPETICION` puede generar el calendario automáticamente según el formato. | A | I | T |
-| RF-CAL-02 | El generador de `LIGA` aplica *round-robin* del círculo con descanso para número impar de equipos. | A | I | T |
-| RF-CAL-03 | El generador de `PLAYOFF` construye el *bracket* eliminatorio con ronda preliminar si el número de equipos no es potencia de 2. | A | I | T |
-| RF-CAL-04 | El generador de `GRUPOS_PLAYOFF` distribuye equipos balanceadamente y avanza los clasificados al *playoff* al cerrar la fase de grupos. | A | I | T |
-| RF-EVT-01 | El `ADMIN_COMPETICION` o `ARBITRO` puede cargar el resultado y los eventos (goles, tarjetas…) de un partido. | A | I | T |
-| RF-EVT-02 | Cargar un resultado actualiza la clasificación en cascada y emite notificaciones SSE a los participantes. | A | I | T, M |
+| ID        | Requisito                                                                                                                               | Prio | Estado | Verif. |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-CAL-01 | El `ADMIN_COMPETICION` puede generar el calendario automáticamente según el formato.                                                    |  A   |   I    |   T    |
+| RF-CAL-02 | El generador de `LIGA` aplica _round-robin_ del círculo con descanso para número impar de equipos.                                      |  A   |   I    |   T    |
+| RF-CAL-03 | El generador de `PLAYOFF` construye el _bracket_ eliminatorio con ronda preliminar si el número de equipos no es potencia de 2.         |  A   |   I    |   T    |
+| RF-CAL-04 | El generador de `GRUPOS_PLAYOFF` distribuye equipos balanceadamente y avanza los clasificados al _playoff_ al cerrar la fase de grupos. |  A   |   I    |   T    |
+| RF-EVT-01 | El `ADMIN_COMPETICION` o `ARBITRO` puede cargar el resultado y los eventos (goles, tarjetas…) de un partido.                            |  A   |   I    |   T    |
+| RF-EVT-02 | Cargar un resultado actualiza la clasificación en cascada y emite notificaciones SSE a los participantes.                               |  A   |   I    |  T, M  |
 
 #### Estadísticas y clasificación (RF-EST, RF-CLA)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-EST-01 | Cada deporte declara sus `TipoEstadistica` configurables con `valorPuntos`. | A | I | T |
-| RF-EST-02 | El sistema soporta dos estrategias de cómputo: lineal (fútbol/baloncesto/voleibol) y por *sets* (raqueta). | M | I | T |
-| RF-CLA-01 | La clasificación se calcula a partir de los eventos de partido y se actualiza en cada cierre de partido. | A | I | T |
-| RF-CLA-02 | La clasificación es consultable como vista pivote por jugador. | M | I | M |
-| RF-CLA-03 | Existen *endpoints* públicos (sin auth) para visualización externa de clasificaciones. | B | I | T |
+| ID        | Requisito                                                                                                  | Prio | Estado | Verif. |
+| --------- | ---------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-EST-01 | Cada deporte declara sus `TipoEstadistica` configurables con `valorPuntos`.                                |  A   |   I    |   T    |
+| RF-EST-02 | El sistema soporta dos estrategias de cómputo: lineal (fútbol/baloncesto/voleibol) y por _sets_ (raqueta). |  M   |   I    |   T    |
+| RF-CLA-01 | La clasificación se calcula a partir de los eventos de partido y se actualiza en cada cierre de partido.   |  A   |   I    |   T    |
+| RF-CLA-02 | La clasificación es consultable como vista pivote por jugador.                                             |  M   |   I    |   M    |
+| RF-CLA-03 | Existen _endpoints_ públicos (sin auth) para visualización externa de clasificaciones.                     |  B   |   I    |   T    |
 
 #### Mensajería y notificaciones (RF-MSG, RF-NOT)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-MSG-01 | Cualquier usuario autenticado puede enviar mensajes 1-a-1 a otros usuarios autenticados. | A | I | T |
-| RF-MSG-02 | Los mensajes se persisten siempre, aunque el destinatario no esté conectado. | A | I | T |
-| RF-MSG-03 | Si el destinatario está conectado vía SSE, recibe el mensaje en tiempo real. | A | I | T, M |
-| RF-NOT-01 | El usuario recibe notificaciones SSE de invitaciones, resultados, mensajes nuevos, *tickets* y recordatorio de partido. | A | I | T |
-| RF-NOT-02 | El recordatorio de partido se envía 23-25 h antes vía *scheduler* automático y permite forzado manual por `ADMIN_COMPETICION`. | M | I | T |
-| RF-NOT-03 | El usuario puede consultar el histórico de notificaciones, marcar como leídas y borrar. | M | I | T, M |
+| ID        | Requisito                                                                                                                      | Prio | Estado | Verif. |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ | :--: | :----: | :----: |
+| RF-MSG-01 | Cualquier usuario autenticado puede enviar mensajes 1-a-1 a otros usuarios autenticados.                                       |  A   |   I    |   T    |
+| RF-MSG-02 | Los mensajes se persisten siempre, aunque el destinatario no esté conectado.                                                   |  A   |   I    |   T    |
+| RF-MSG-03 | Si el destinatario está conectado vía SSE, recibe el mensaje en tiempo real.                                                   |  A   |   I    |  T, M  |
+| RF-NOT-01 | El usuario recibe notificaciones SSE de invitaciones, resultados, mensajes nuevos, _tickets_ y recordatorio de partido.        |  A   |   I    |   T    |
+| RF-NOT-02 | El recordatorio de partido se envía 23-25 h antes vía _scheduler_ automático y permite forzado manual por `ADMIN_COMPETICION`. |  M   |   I    |   T    |
+| RF-NOT-03 | El usuario puede consultar el histórico de notificaciones, marcar como leídas y borrar.                                        |  M   |   I    |  T, M  |
 
 #### Tickets de soporte (RF-TIK)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-TIK-01 | El usuario autenticado puede abrir un *ticket* describiendo un problema o sugerencia. | A | I | T |
-| RF-TIK-02 | Al crear un *ticket*, el `ADMIN_SISTEMA` recibe email + notificación SSE. | A | I | T |
-| RF-TIK-03 | El usuario puede consultar el estado y la respuesta de sus *tickets*. | A | I | T |
-| RF-TIK-04 | El `ADMIN_SISTEMA` puede actualizar el estado de un *ticket*; el cambio notifica al autor. | A | I | T |
+| ID        | Requisito                                                                                                                  | Prio | Estado | Verif. |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-TIK-01 | El usuario autenticado puede abrir un _ticket_ describiendo un problema o sugerencia.                                      |  A   |   I    |   T    |
+| RF-TIK-02 | Al crear un _ticket_, el `ADMIN_SISTEMA` recibe email + notificación SSE.                                                  |  A   |   I    |   T    |
+| RF-TIK-03 | El usuario puede consultar el estado y la respuesta de sus _tickets_.                                                      |  A   |   I    |   T    |
+| RF-TIK-04 | El `ADMIN_SISTEMA` puede actualizar el estado de un _ticket_; el cambio notifica al autor.                                 |  A   |   I    |   T    |
+| RF-TIK-05 | El `ADMIN_SISTEMA` puede eliminar un _ticket_ desde el panel admin (botón en zona peligrosa con confirmación destructiva). |  M   |   I    |   M    |
 
 #### Imágenes (RF-IMG)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-IMG-01 | Las imágenes (escudo, logo, foto) se suben directamente a Cloudinary mediante firma corta del *backend*. | A | I | T |
-| RF-IMG-02 | El *backend* valida tipo real del archivo (*content-type whitelist* + *magic bytes*) antes de subir a Cloudinary. | A | I | T, A |
-| RF-IMG-03 | La `api_secret` de Cloudinary nunca sale del *backend*. | A | I | A |
+| ID        | Requisito                                                                                                         | Prio | Estado | Verif. |
+| --------- | ----------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-IMG-01 | Las imágenes (escudo, logo, foto) se suben directamente a Cloudinary mediante firma corta del _backend_.          |  A   |   I    |   T    |
+| RF-IMG-02 | El _backend_ valida tipo real del archivo (_content-type whitelist_ + _magic bytes_) antes de subir a Cloudinary. |  A   |   I    |  T, A  |
+| RF-IMG-03 | La `api_secret` de Cloudinary nunca sale del _backend_.                                                           |  A   |   I    |   A    |
 
 #### Administración (RF-ADM)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-ADM-01 | El `ADMIN_SISTEMA` accede a un panel con CRUD de usuarios, deportes, tipos de estadística y consulta de logs. | A | I | M |
-| RF-ADM-02 | El sistema audita modificaciones de entidades sensibles en `LogModificacion` (quién, qué, cuándo). | A | I | T |
-| RF-ADM-03 | Los logs son consultables solo por `ADMIN_SISTEMA`. | A | I | T |
+| ID        | Requisito                                                                                                                         | Prio | Estado | Verif. |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RF-ADM-01 | El `ADMIN_SISTEMA` accede a un panel con CRUD de usuarios, deportes, tipos de estadística, gestión de tickets y consulta de logs. |  A   |   I    |   M    |
+| RF-ADM-02 | El sistema audita modificaciones de entidades sensibles en `LogModificacion` (quién, qué, cuándo).                                |  A   |   I    |   T    |
+| RF-ADM-03 | Los logs son consultables sólo por `ADMIN_SISTEMA`.                                                                               |  A   |   I    |   T    |
+| RF-ADM-04 | El sidebar admin muestra un _badge_ dinámico con el conteo de tickets pendientes (ABIERTO + EN_PROCESO).                          |  M   |   I    |   M    |
 
 #### RGPD y LSSI (RF-LEG)
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RF-LEG-01 | Existen páginas accesibles sin sesión: política de privacidad, aviso legal y términos de uso. | A | I | M |
-| RF-LEG-02 | Existe banner de cookies informativo (la app no usa cookies de marketing/tracking). | A | I | M |
-| RF-LEG-03 | El email legal/RGPD `contacto@marionaya.com` está separado del email operativo `no-reply@compapptition.com`. | A | I | M |
+| ID        | Requisito                                                                                                    | Prio | Estado | Verif. |
+| --------- | ------------------------------------------------------------------------------------------------------------ | :--: | :----: | :----: |
+| RF-LEG-01 | Existen páginas accesibles sin sesión: política de privacidad, aviso legal y términos de uso.                |  A   |   I    |   M    |
+| RF-LEG-02 | Existe banner de cookies informativo (la app no usa cookies de marketing/tracking).                          |  A   |   I    |   M    |
+| RF-LEG-03 | El email legal/RGPD `contacto@marionaya.com` está separado del email operativo `no-reply@compapptition.com`. |  A   |   I    |   M    |
 
 ### A.2. Requisitos no funcionales
 
-| ID | Requisito | Prio | Estado | Verif. |
-|---|---|:-:|:-:|:-:|
-| RNF-SEG-01 | Todas las contraseñas se almacenan con BCrypt (strength 10). | A | I | A |
-| RNF-SEG-02 | Las cookies de *refresh* son `HttpOnly`, `SameSite=Strict`, `Path=/auth`, y `Secure` en perfil `prod`. | A | I | T, A |
-| RNF-SEG-03 | El sistema aplica *rate limiting* por IP en *endpoints* sensibles vía Bucket4j. | A | I | T, A |
-| RNF-SEG-04 | El sistema envía cabeceras HSTS, CSP, X-Frame-Options y Referrer-Policy en producción. | A | I | A |
-| RNF-SEG-05 | El sistema valida `JWT_SECRET` ≥ 256 bits en arranque (perfil `prod`). | A | I | A |
-| RNF-SEG-06 | CORS permite *origin* fijo en `prod` con *fail-fast* si la configuración contiene `localhost`/`0.0.0.0`. | A | I | A |
-| RNF-REN-01 | Las consultas con riesgo de N+1 usan `JOIN FETCH` o proyecciones (`EXISTS`, `@Formula`). | A | I | A |
-| RNF-REN-02 | La paginación por defecto es de 10 elementos en listados grandes. | M | I | T |
-| RNF-USA-01 | El *frontend* es *responsive* a dispositivos móviles (≥ 360 px de ancho). | A | I | M |
-| RNF-USA-02 | Los *inputs* usan `font-size: 16px` para evitar el *zoom* automático en iOS. | A | I | M |
-| RNF-USA-03 | El idioma por defecto del *frontend* es español (`LOCALE_ID = 'es'`). | A | I | T |
-| RNF-MAN-01 | El *backend* aplica separación estricta DTO ↔ entidad JPA. | A | I | A |
-| RNF-MAN-02 | Las decisiones arquitectónicas relevantes se registran en `DECISIONES.md` con motivación, alternativas y consecuencias. | A | I | A |
-| RNF-CAL-01 | La cobertura *unit* del *frontend* tiene umbrales bloqueantes en `karma.conf.js` (statements 80, branches 60, functions 78, lines 80). | A | I | T |
-| RNF-CAL-02 | El *backend* debe alcanzar al menos 150 tests *unit* + integración verdes en cada *release*. | A | I | T |
-| RNF-CAL-03 | Cada *Sprint* debe cerrar con una re-auditoría que confirme veredicto verde antes de avanzar al siguiente. | A | I | A |
-| RNF-COM-01 | El *backend* corre sobre Java 21 LTS. | A | I | A |
-| RNF-COM-02 | El *frontend* es compatible con las dos últimas versiones estables de Chrome, Firefox, Safari y Edge. | A | I | M |
+| ID         | Requisito                                                                                                                              | Prio | Estado | Verif. |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | :--: | :----: | :----: |
+| RNF-SEG-01 | Todas las contraseñas se almacenan con BCrypt (strength 10 para usuarios, 12 para admin).                                              |  A   |   I    |   A    |
+| RNF-SEG-02 | Las cookies de _refresh_ son `HttpOnly`, `SameSite=Strict`, `Path=/auth`, y `Secure` en perfil `prod`.                                 |  A   |   I    |  T, A  |
+| RNF-SEG-03 | El sistema aplica _rate limiting_ por IP en _endpoints_ sensibles vía Bucket4j.                                                        |  A   |   I    |  T, A  |
+| RNF-SEG-04 | El sistema envía cabeceras HSTS, CSP, X-Frame-Options y Referrer-Policy en producción.                                                 |  A   |   I    |   A    |
+| RNF-SEG-05 | El sistema valida `JWT_SECRET` ≥ 256 bits en arranque (perfil `prod`).                                                                 |  A   |   I    |   A    |
+| RNF-SEG-06 | CORS permite _origin_ fijo en `prod` con _fail-fast_ si la configuración contiene `localhost`/`0.0.0.0`.                               |  A   |   I    |   A    |
+| RNF-REN-01 | Las consultas con riesgo de N+1 usan `JOIN FETCH` o proyecciones (`EXISTS`, `@Formula`).                                               |  A   |   I    |   A    |
+| RNF-REN-02 | La paginación por defecto es de 10 elementos en listados grandes.                                                                      |  M   |   I    |   T    |
+| RNF-USA-01 | El _frontend_ es _responsive_ a dispositivos móviles (≥ 360 px de ancho).                                                              |  A   |   I    |   M    |
+| RNF-USA-02 | Los _inputs_ usan `font-size: 16px` para evitar el _zoom_ automático en iOS.                                                           |  A   |   I    |   M    |
+| RNF-USA-03 | El idioma por defecto del _frontend_ es español (`LOCALE_ID = 'es'`).                                                                  |  A   |   I    |   T    |
+| RNF-MAN-01 | El _backend_ aplica separación estricta DTO ↔ entidad JPA.                                                                             |  A   |   I    |   A    |
+| RNF-MAN-02 | Las decisiones arquitectónicas relevantes se registran de forma estructurada con motivación, alternativas y consecuencias (Anexo D).  |  A   |   I    |   A    |
+| RNF-CAL-01 | La cobertura _unit_ del _frontend_ tiene umbrales bloqueantes en `karma.conf.js` (statements 80, branches 60, functions 78, lines 80). |  A   |   I    |   T    |
+| RNF-CAL-02 | El _backend_ debe alcanzar al menos 150 tests _unit_ + integración verdes en cada _release_.                                           |  A   |   I    |   T    |
+| RNF-CAL-03 | Cada _Sprint_ debe cerrar con una re-auditoría que confirme veredicto verde antes de avanzar al siguiente.                             |  A   |   I    |   A    |
+| RNF-COM-01 | El _backend_ corre sobre Java 21 LTS.                                                                                                  |  A   |   I    |   A    |
+| RNF-COM-02 | El _frontend_ es compatible con las dos últimas versiones estables de Chrome, Firefox, Safari y Edge.                                  |  A   |   I    |   M    |
 
 ### A.3. Requisitos diferidos a 0.0.2 o post-defensa
 
-| ID | Requisito | Razón del diferimiento |
-|---|---|---|
-| R-MOB | *Frontend* móvil con Ionic. | Fuera del alcance de 0.0.1 (planificado en Fase 4). |
-| R-EXP | Exportación de datos de competición (CSV/PDF). | Útil pero no bloqueante para la *beta* privada. |
-| R-I18N | Internacionalización (catalán, inglés). | Pospuesto hasta validar mercado en castellano. |
-| R-2FA | Autenticación en dos factores opcional. | Diferido tras validar tracción real. |
-| R-OBS | Observabilidad APM + métricas Prometheus. | Diferido hasta migración fuera de *hosting* compartido. |
-| R-SEED | *Helpers* de *seed* en suite E2E (3 tests con *skip* a la espera). | Cierre planificado para 0.0.2. |
+| ID     | Requisito                                                          | Razón del diferimiento                                             |
+| ------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| R-MOB  | _Frontend_ móvil con Ionic.                                        | Fuera del alcance de 0.0.1 (planificado en Fase 4 nunca iniciada). |
+| R-EXP  | Exportación de datos de competición (CSV/PDF).                     | Útil pero no bloqueante para la _beta_ privada.                    |
+| R-I18N | Internacionalización (catalán, inglés).                            | Pospuesto hasta validar mercado en castellano.                     |
+| R-2FA  | Autenticación en dos factores opcional.                            | Diferido tras validar tracción real.                               |
+| R-OBS  | Observabilidad APM + métricas Prometheus.                          | Diferido hasta migración fuera de _hosting_ compartido.            |
+| R-SEED | _Helpers_ de _seed_ en suite E2E (3 tests con _skip_ a la espera). | Cierre planificado para 0.0.2.                                     |
 
-## Anexo B. Casos de uso
+## Anexo B. Casos de uso completos
 
-> *Subset representativo de los casos de uso principales. Cada caso describe el flujo en términos de actor, precondiciones, secuencia principal, alternativas/excepciones y postcondiciones. La trazabilidad UC ↔ requisito ↔ test está cubierta por la suite Playwright (`e2e/flows/`) y por los tests JUnit / Karma asociados.*
+Subset representativo de los casos de uso principales. Cada caso describe el flujo en términos de actor, precondiciones, secuencia principal, alternativas/excepciones y postcondiciones.
 
 ### UC-01. Registro de usuario
 
 - **Actor primario:** Usuario anónimo.
-- **Actores secundarios:** Servicio SMTP del *hosting*.
+- **Actores secundarios:** Servicio SMTP del _hosting_.
 - **Precondiciones:** El usuario no tiene cuenta en el sistema.
 - **Flujo principal:**
   1. El usuario accede al formulario de registro.
-  2. Introduce *username*, email y contraseña; el cliente valida formato y complejidad.
+  2. Introduce _username_, email y contraseña; el cliente valida formato y complejidad.
   3. El cliente envía `POST /auth/registro`.
-  4. El *backend* valida unicidad de *username* y email, crea el `Usuario` con BCrypt, asigna roles base.
-  5. El *backend* responde 201 con la pareja JWT *access* + cookie *refresh*.
-  6. El cliente redirige al *dashboard*.
+  4. El _backend_ valida unicidad de _username_ y email, crea el `Usuario` con BCrypt, asigna roles base.
+  5. El _backend_ responde 201 con la pareja JWT _access_ + cookie _refresh_.
+  6. El cliente redirige al _dashboard_.
 - **Excepciones:**
-  - 4a. *Username* o email duplicado → respuesta 409 con mensaje específico.
+  - 4a. _Username_ o email duplicado → respuesta 409 con mensaje específico.
   - 4b. Honeypot rellenado → respuesta 200 ficticia sin crear cuenta (silencio anti-bot).
   - 4c. Contraseña no cumple política → respuesta 400 con mensaje guía.
 - **Postcondiciones:** Existe un `Usuario` activo con sesión iniciada.
@@ -1095,11 +1104,11 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 - **Actor primario:** Usuario registrado.
 - **Precondiciones:** La cuenta no está bloqueada.
 - **Flujo principal:**
-  1. El usuario introduce *username* o email + contraseña.
+  1. El usuario introduce _username_ o email + contraseña.
   2. El cliente envía `POST /auth/login`.
-  3. El *backend* valida credenciales con BCrypt, genera JWT *access* (15 min) y *refresh* (24 h).
-  4. El *backend* devuelve el *access* en *body* y el *refresh* en cookie HttpOnly.
-  5. El cliente persiste el *access* en `localStorage` y redirige al *dashboard*.
+  3. El _backend_ valida credenciales con BCrypt, genera JWT _access_ (15 min) y _refresh_ (24 h).
+  4. El _backend_ devuelve el _access_ en _body_ y el _refresh_ en cookie HttpOnly.
+  5. El cliente persiste el _access_ en `localStorage` y redirige al _dashboard_.
 - **Excepciones:**
   - 3a. Credenciales incorrectas → 401 + incremento de `intentosFallidos`.
   - 3b. 5.º fallo en 15 min → cuenta bloqueada 15 min, email al usuario.
@@ -1113,14 +1122,14 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 - **Precondiciones:** Email registrado en el sistema.
 - **Flujo principal:**
   1. Usuario solicita recuperación introduciendo su email.
-  2. *Backend* genera *token* UUID con caducidad 24 h y envía email con enlace `/reset-password?token=...`.
+  2. _Backend_ genera _token_ UUID con caducidad 24 h y envía email con enlace `/reset-password?token=...`.
   3. Usuario abre el enlace, introduce nueva contraseña.
-  4. *Backend* valida *token*, actualiza contraseña con BCrypt, invalida el *token*.
-  5. Usuario es redirigido al *login*.
+  4. _Backend_ valida _token_, actualiza contraseña con BCrypt, invalida el _token_.
+  5. Usuario es redirigido al _login_.
 - **Excepciones:**
   - 2a. Email no registrado → respuesta 200 idéntica (no se filtra existencia de cuentas).
-  - 4a. *Token* caducado o usado → 400 con mensaje de re-solicitar.
-- **Postcondiciones:** Contraseña actualizada; resto de sesiones activas se mantienen (no es revocación global).
+  - 4a. _Token_ caducado o usado → 400 con mensaje de re-solicitar.
+- **Postcondiciones:** Contraseña actualizada; resto de sesiones activas se mantienen.
 - **Requisitos cubiertos:** RF-AUT-06.
 
 ### UC-04. Crear competición
@@ -1131,7 +1140,7 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
   1. Acceder al formulario "Nueva competición".
   2. Cumplimentar nombre, deporte, formato (`LIGA`, `PLAYOFF`, `LIGA_PLAYOFF`, `GRUPOS_PLAYOFF`), visibilidad (pública/privada), fechas.
   3. Enviar `POST /competiciones`.
-  4. *Backend* valida y persiste; estado inicial `BORRADOR`.
+  4. _Backend_ valida y persiste; estado inicial `BORRADOR`.
   5. Asigna automáticamente al creador como `ADMIN_COMPETICION`.
   6. Redirige al detalle de la competición creada.
 - **Excepciones:**
@@ -1148,7 +1157,7 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
   1. El manager accede al detalle de la competición y pulsa "Inscribir mi equipo".
   2. Selecciona uno de sus equipos.
   3. Confirma. El cliente envía `POST /competiciones/{id}/equipos`.
-  4. *Backend* valida que la competición admite inscripciones, que el equipo no esté inscrito ya y que cumple cupo.
+  4. _Backend_ valida que la competición admite inscripciones, que el equipo no esté inscrito ya y que cumple cupo.
   5. Persiste `CompeticionEquipo`.
 - **Excepciones:**
   - 4a. Competición cerrada → 409.
@@ -1163,12 +1172,12 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 - **Precondiciones:** Competición con al menos 2 equipos inscritos; estado `INSCRIPCION` o `BORRADOR`.
 - **Flujo principal:**
   1. Pulsar "Generar calendario" en el detalle de la competición.
-  2. *Backend* invoca `CalendarioService` que delega en el generador correspondiente al formato.
+  2. _Backend_ invoca `CalendarioService` que delega en el generador correspondiente al formato.
   3. Se persisten los `Evento` (partidos) con fecha sugerida.
   4. La competición pasa a estado `EN_CURSO`.
 - **Excepciones:**
   - 1a. Calendario ya generado → confirmación de regenerar (borra el anterior).
-  - 2a. Conflicto con bloqueos de fecha → reagenda en el siguiente *slot* disponible.
+  - 2a. Conflicto con bloqueos de fecha → reagenda en el siguiente _slot_ disponible.
 - **Postcondiciones:** Lista de partidos visible en pestañas "Calendario" y "Partidos".
 - **Requisitos cubiertos:** RF-CAL-01, RF-CAL-02, RF-CAL-03, RF-CAL-04.
 
@@ -1180,10 +1189,10 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
   1. Acceder al detalle del partido.
   2. Introducir resultado (marcador) y eventos (goles, tarjetas, etc.) por jugador.
   3. Pulsar "Cerrar partido". Cliente envía `POST /eventos/{id}/cerrar`.
-  4. *Backend* persiste eventos, actualiza clasificación en cascada.
-  5. *Backend* emite notificaciones SSE a participantes y *managers* implicados.
+  4. _Backend_ persiste eventos, actualiza clasificación en cascada.
+  5. _Backend_ emite notificaciones SSE a participantes y _managers_ implicados.
 - **Excepciones:**
-  - 3a. Partido bloqueado por *playoff* cerrado → requiere "Reabrir" explícito.
+  - 3a. Partido bloqueado por _playoff_ cerrado → requiere "Reabrir" explícito.
   - 4a. Validación de eventos falla (jugador no del equipo) → 400.
 - **Postcondiciones:** Partido cerrado, clasificación actualizada, notificaciones enviadas.
 - **Requisitos cubiertos:** RF-EVT-01, RF-EVT-02, RF-CLA-01, RF-NOT-01.
@@ -1195,7 +1204,7 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 - **Flujo principal:**
   1. Acceder al detalle de la competición → pestaña "Clasificación".
   2. Cliente solicita `GET /competiciones/{id}/clasificacion`.
-  3. *Backend* devuelve filas ordenadas por puntos, diferencia y otros criterios del deporte.
+  3. _Backend_ devuelve filas ordenadas por puntos, diferencia y otros criterios del deporte.
   4. UI renderiza tabla.
 - **Postcondiciones:** Visualización de la clasificación actualizada.
 - **Requisitos cubiertos:** RF-CLA-01, RF-CLA-03.
@@ -1204,11 +1213,11 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
 
 - **Actor primario:** Usuario autenticado.
 - **Actor secundario:** Destinatario (otro usuario autenticado).
-- **Precondiciones:** Conocer el destinatario por *username* o haberlo localizado en un detalle (jugador, manager).
+- **Precondiciones:** Conocer el destinatario por _username_ o haberlo localizado en un detalle (jugador, manager).
 - **Flujo principal:**
   1. Pulsar "Enviar mensaje" desde el perfil del destinatario o desde la bandeja.
   2. Escribir y enviar. Cliente envía `POST /conversaciones/{id}/mensajes` (crea conversación si no existe).
-  3. *Backend* persiste el `Mensaje`.
+  3. _Backend_ persiste el `Mensaje`.
   4. Si el destinatario tiene SSE activo, recibe `mensaje-nuevo` en tiempo real.
 - **Excepciones:**
   - 2a. Destinatario no existe → 404.
@@ -1225,9 +1234,9 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
   1. Abrir "Soporte" desde el menú de ayuda → "Nuevo ticket".
   2. Cumplimentar asunto, descripción, categoría (sugerencia/incidencia/consulta).
   3. Enviar. Cliente envía `POST /tickets`.
-  4. *Backend* persiste con `EstadoTicket = ABIERTO`, envía email a `app.support.admin-email` y notifica SSE al admin si está conectado.
+  4. _Backend_ persiste con `EstadoTicket = ABIERTO`, envía email a `app.support.admin-email` y notifica SSE al admin si está conectado.
 - **Excepciones:**
-  - 3a. *Rate limit* excedido (5 *tickets* / hora) → 429.
+  - 3a. _Rate limit_ excedido (5 _tickets_ / hora) → 429.
 - **Postcondiciones:** Ticket abierto y visible en la lista del usuario y del admin.
 - **Requisitos cubiertos:** RF-TIK-01, RF-TIK-02, RNF-SEG-03.
 
@@ -1240,58 +1249,151 @@ Documentadas en detalle en `docs/planes/plan-pre-deploy-2026-05-02.md` (sección
   1. Pulsar "Cambiar escudo" en el detalle del equipo.
   2. Seleccionar imagen desde el explorador del navegador.
   3. Cliente envía `POST /imagenes/equipo/{id}/escudo` con `multipart/form-data` (campo `file`).
-  4. *Backend* resuelve `@PreAuthorize` + `RbacService` y verifica que el usuario es manager del equipo destino.
-  5. `CloudinaryService` valida el `MultipartFile`: no nulo/no vacío, *content-type* en *whitelist* (`image/jpeg`, `image/png`, `image/webp`, `image/gif`), tamaño ≤ 5 MB.
-  6. *Backend* invoca `cloudinary.uploader().upload(file.getBytes(), opciones)` autenticándose con sus credenciales (`cloud_name`, `api_key`, `api_secret`) que solo viven en el `.env` del servidor; destino `{CLOUDINARY_FOLDER}/escudos`.
+  4. _Backend_ resuelve `@PreAuthorize` + `RbacService` y verifica que el usuario es manager del equipo destino.
+  5. `CloudinaryService` valida el `MultipartFile`: no nulo/no vacío, _content-type_ en _whitelist_ (`image/jpeg`, `image/png`, `image/webp`, `image/gif`), tamaño ≤ 5 MB.
+  6. _Backend_ invoca `cloudinary.uploader().upload(file.getBytes(), opciones)` autenticándose con sus credenciales.
   7. Cloudinary almacena el archivo y devuelve `secure_url` (HTTPS público).
-  8. *Backend* persiste `secure_url` en `Equipo.escudoUrl` y devuelve la entidad actualizada al cliente.
-  9. La UI refresca el escudo apuntando directamente a la CDN de Cloudinary; el *backend* no vuelve a intervenir en la entrega.
+  8. _Backend_ persiste `secure_url` en `Equipo.escudoUrl` y devuelve la entidad actualizada al cliente.
+  9. La UI refresca el escudo apuntando directamente a la CDN de Cloudinary.
 - **Excepciones:**
   - 4a. Sin permiso (no es manager) → 403.
-  - 5a. *Content-type* no permitido → 400 con mensaje "Tipo de archivo no permitido. Permitidos: jpg, png, webp, gif".
-  - 5b. Archivo > 5 MB → 400 con mensaje "El archivo excede el tamaño máximo permitido (5 MB)".
-  - 5c. Archivo vacío → 400 con mensaje "El archivo no puede estar vacío".
-  - 6a. Cloudinary devuelve error de IO → 500 logueado en servidor + mensaje genérico al cliente ("No se pudo subir la imagen").
-- **Postcondiciones:** `Equipo.escudoUrl` apunta a la nueva imagen en CDN. La `api_secret` no abandona el servidor en ningún paso.
+  - 5a. _Content-type_ no permitido → 400.
+  - 5b. Archivo > 5 MB → 400.
+  - 5c. _Magic bytes_ no coinciden con formato declarado → 400 (cierra Content-Type spoofing).
+- **Postcondiciones:** `Equipo.escudoUrl` apunta a la nueva imagen en CDN. La `api_secret` no abandona el servidor.
 - **Requisitos cubiertos:** RF-EQ-04, RF-IMG-01, RF-IMG-02, RF-IMG-03.
 
 ### UC-12. Aceptar invitación a equipo
 
 - **Actor primario:** Usuario destinatario de la invitación.
 - **Actor secundario:** `MANAGER_EQUIPO` que la emitió.
-- **Precondiciones:** Existe `Invitacion` con *token* válido y no caducada.
+- **Precondiciones:** Existe `Invitacion` con _token_ válido y no caducada.
 - **Flujo principal:**
   1. Usuario abre el enlace del email o accede a su bandeja `/app/invitations`.
   2. Pulsa "Aceptar".
   3. Cliente envía `POST /invitaciones/{token}/aceptar`.
-  4. *Backend* valida *token*, vincula el usuario al equipo con el rol indicado.
-  5. *Backend* notifica al *manager* vía SSE.
+  4. _Backend_ valida _token_, vincula el usuario al equipo con el rol indicado.
+  5. _Backend_ notifica al _manager_ vía SSE.
 - **Excepciones:**
-  - 3a. *Token* caducado → 410.
+  - 3a. _Token_ caducado → 410.
   - 3b. Usuario ya vinculado al equipo → 409.
 - **Postcondiciones:** Vinculación creada, manager notificado.
 - **Requisitos cubiertos:** RF-INV-01, RF-INV-02, RF-NOT-01.
 
-## Anexo C. Diagrama entidad-relación
+## Anexo C. Validación detallada de los objetivos
 
-Diagrama ER textual con cardinalidades, FK y claves únicas: ver `docs/70-diagramas/er-diagram.md` del repositorio público de documentación (`compapptition-docs`). Mapa de las cinco islas de entidades (identidad y acceso, competición y roles, equipos y plantilla, partidos y ranking, comunicación) en `docs/20-manual-tecnico/03-modelo-datos.md` §"Mapa de entidades".
+### OG-1 — Producto
 
-## Anexo D. Inventario de endpoints REST
+Se ha entregado una aplicación funcional, segura y mantenible que cubre el ciclo completo de gestión de competiciones deportivas amateur, lista para desplegar en `compapptition.com` con base de datos MySQL gestionada (BD prod separada de dev), almacenamiento de imágenes en Cloudinary y correo transaccional configurado. La aplicación ha superado cuatro auditorías sobre arquitectura _backend_, arquitectura _frontend_, seguridad _backend_ y seguridad _frontend_, todas con veredicto verde tras los Sprints de mitigación documentados en D29..D34.
 
-Tabla completa con los 113 endpoints (105 vigentes + 8 reservados-0.0.2), agrupados por *controller*, con verbo HTTP, ruta, política RBAC y descripción: ver `docs/20-manual-tecnico/06-endpoints.md` del repositorio público de documentación. Sección "Por controlador" enumera los 17 *controllers* con su catálogo completo. Sección "Endpoints retirados antes de 0.0.1" documenta los 6 retirados en P0.4 (cuatro variantes `/simple` redundantes con sus pares `/detalle` + dos consultas de clasificación por equipo trivialmente filtrables en cliente).
+Recorrido por objetivos específicos:
 
-## Anexo E. Inventario de agentes y *skills*
+- **OE-1 (modelado del dominio).** Cumplido. El modelo relacional tiene veinticinco entidades distribuidas en seis islas. Los DTOs siguen la convención `Simple` (listados) y `Detalle` (vistas individuales), nunca exponen entidades JPA al _frontend_.
+- **OE-2 (autenticación + RBAC).** Cumplido. JWT de 15 minutos + _refresh-cookie_ HttpOnly de 24 horas, _single-flight_ en _frontend_, _lockout_ tras 5 fallos en 15 minutos, RBAC granular con cinco roles por competición + _flag_ global `esAdminSistema`.
+- **OE-3 (frontend moderno).** Cumplido. Angular 21 _zoneless_ con _signals_, navegación _responsive_, _design system_ propio implementado íntegramente en SCSS con tokens CSS (sin Tailwind ni librerías de utilidades).
+- **OE-4 (defensa en profundidad).** Cumplido. _Rate limiting_ con Bucket4j, validación de _magic bytes_, cabeceras HSTS/CSP/X-Frame-Options/Referrer-Policy, _honeypot_ anti-bot en registro, cierre de sesión multi-pestaña.
+- **OE-5 (cobertura de tests + auditorías).** Cumplido. 200 tests unitarios verdes en _backend_ (objetivo era ≥ 150), 219 tests _unit_ verdes en _frontend_ con _threshold_ de cobertura bloqueante, 14 tests E2E con Playwright, trece auditorías documentadas con veredicto verde al cierre y trazabilidad completa auditoría → decisión → Sprint de cierre.
+- **OE-6 (RGPD/LSSI).** Cumplido. Política de privacidad, aviso legal, términos de uso y _banner_ informativo de _cookies_ disponibles desde el primer día de apertura a usuarios externos.
+- **OE-9 (despliegue beta).** Cumplido a nivel preparatorio. La aplicación está lista para producción con perfiles `prod` con _fail-fast_ de configuración, correo transaccional desde `no-reply@compapptition.com` y email legal `contacto@marionaya.com`. Backend en Railway, frontend en Hostinger.
 
-Tabla completa con los 13 agentes vigentes agrupados por fase del ciclo del código (3 *designers* + 3 *implementers* + 1 *reviewer* + 4 *auditores* + 2 utilidad), sus permisos de herramientas declarados en YAML, y los 10 comandos *slash* asociados: ver `docs/40-sistema-agentico/catalogo-agentes.md` y `docs/40-sistema-agentico/catalogo-comandos.md` del repositorio público de documentación. Las plantillas de *handoff* cerrado entre agentes (`spec` → `implementation` → `review`) están en `.claude-system/templates/` y documentadas en `docs/40-sistema-agentico/handoffs.md`.
+### OG-2 — Metodología
 
-## Anexo F. Decisiones D01..D41
+Validado empíricamente como caso de estudio único, con limitaciones de generalización reconocidas. La metodología propuesta —orquestación multiagente con Claude Code, memoria persistente entre sesiones (estado, registro de decisiones y _log_ de sesiones) y gobernanza por decisiones explícitas— ha permitido a un solo desarrollador entregar el alcance descrito en aproximadamente 90 horas de trabajo activo distribuidas en 30 sesiones productivas.
 
-Reproducción curada del archivo `docs/contexto/DECISIONES.md`. Vista compacta (una línea por decisión) en `docs/50-decisiones/decisiones.md`. Vistas temáticas: cierres de sprint (`sprints.md`), decisiones de producto (`features.md`), decisiones operativas y meta del sistema agéntico (`procesos.md`).
+- **OE-7 (sistema multiagente).** Cumplido. Trece agentes vigentes organizados por función del ciclo del código (3 con responsabilidad de diseño/arquitectura, 3 implementadores, 1 revisor, 3 auditores y 3 de utilidad), diez comandos _slash_, tres reglas globales y diez _skills_. El sistema realmente utilizado durante el desarrollo vive en `.claude/` del repositorio interno del autor; una versión refactorizada y depurada se publica bajo licencia MIT en el repositorio público `compapptition-docs/.claude-system/` para permitir su reutilización como _framework_.
+- **OE-8 (trazabilidad de decisiones).** Cumplido. Cuarenta y cinco decisiones registradas (D01..D45) con motivación, alternativas evaluadas y consecuencias. Casos de reversión (D14 → D15) y corrección retrospectiva (D41) están documentados sin maquillaje, lo que constituye evidencia de un proceso real, no de una narrativa idealizada.
 
-## Anexo G. Manual de usuario
+**Grado de cumplimiento global.** De los nueve objetivos específicos planteados al inicio del proyecto, los nueve se cumplen con la profundidad esperada. Cinco hallazgos no críticos quedan diferidos como deuda técnica conocida y justificada (refactor de _god-services_ del _backend_, reducción de cascadas JPA con _soft-delete_, re-verificación de email al cambiarlo, y unificación del mensaje de error en el _endpoint_ de registro contra enumeración de cuentas), no como omisiones.
 
-Reproducción de `front-web/public/manual-usuario.html` en formato impresión. La versión de febrero 2026 (pre-D16, pre-mensajería, pre-Cloudinary) se conserva como `archive/manuales-legacy/MANUAL_USUARIO.legacy-feb2026.md` en el repositorio público con un encabezado "[LEGACY · NO USAR]" para preservar la trazabilidad documental.
+## Anexo D. Decisiones D01..D45 (registro completo)
 
-## Anexo H. Manual técnico de despliegue
+Listado sintético de las cuarenta y cinco decisiones registradas durante el proyecto. Cada decisión documenta motivación, alternativas evaluadas y consecuencias. Se conservan también las decisiones revertidas (D14 → D15) y las correctivas posteriores (D41), porque ilustran el proceso real del proyecto y no una narrativa idealizada.
 
-*Runbook* completo con topología, variables de entorno requeridas (DB_URL, DB_USER, DB_PASS, JWT_SECRET, CLOUDINARY_*, SPRING_MAIL_*, CORS_ALLOWED_ORIGINS, SPRING_PROFILES_ACTIVE), procedimiento de creación de esquema desde cero, despliegue del JAR de *backend*, despliegue del *bundle* de *frontend*, configuración DNS y email (SPF/DKIM, DMARC opcional), *checklist* pre-go-live y plan de *rollback*: ver `docs/20-manual-tecnico/08-despliegue.md` del repositorio público de documentación.
+| ID        | Decisión                                                                         |
+| --------- | -------------------------------------------------------------------------------- |
+| D01..D13  | Setup inicial, modelo de dominio, primer pase del frontend, golden rule v1       |
+| D14 → D15 | Reversión: descarte del frontend NgModule + RxJS por excesiva complejidad        |
+| D16       | Reset frontend                                                                   |
+| D17       | Adopción del prototipo Claude Design + arquitectura desacoplada signals/services |
+| D18       | Mensajería 1-a-1 + notificaciones SSE                                            |
+| D19       | Imágenes URL Cloudinary (vs `byte[]` BLOB)                                       |
+| D20       | Repositorio único de trabajo (eliminación del modelo guía+real)                  |
+| D22-D23   | Refactor `GESTIONADO/ESTANDAR` → `público/privado` con `codigoInvitacion`        |
+| D26-D27   | Sistema de auditorías cliente/servidor separadas                                 |
+| D29       | Sprint 0: RBAC bloqueantes                                                       |
+| D30       | Sprint 1: Auth hardening                                                         |
+| D31       | Mitigación dual del hallazgo de `JWT_SECRET` registrado en `.env`: redacción inmediata del informe + rotación diferida de credenciales al despliegue beta |
+| D33       | Sprint 3: drop columna `evento.fecha_evento`                                     |
+| D34       | Sprint 4: defense in depth (Bucket4j, lockout, magic-bytes, CSP)                 |
+| D35       | Sprint 5: calidad de código backend                                              |
+| D36       | Notificación de partido C híbrida (auto scheduler + manual endpoint)             |
+| D37       | Sistema de tickets de soporte 0.0.1                                              |
+| D38       | Split de emails legal vs operativa                                               |
+| D40       | Sprint 6 ampliado (tests Tier 1+2+3 + suite E2E + manual técnico)                |
+| D41       | Rediseño del sistema agéntico publicable (13 agentes, 10 comandos)               |
+| D42       | Validación de magic bytes en upload de imágenes                                  |
+| D43       | Cloudinary server-side authenticated upload (vs signed direct)                   |
+| D44       | Cierre editorial de la memoria TFG                                               |
+| D45       | BCrypt strength 12 para admin de sistema                                         |
+
+Una vista compacta de las decisiones (una línea por decisión) está disponible en el repositorio público de documentación (`compapptition-docs/docs/50-decisiones/`), donde se reagrupan por categoría (cierres de _sprint_, decisiones de producto, decisiones operativas y meta del sistema agéntico).
+
+## Anexo E. Conclusiones, lecciones aprendidas y limitaciones
+
+### E.1. La tesis IA-céntrica, validada
+
+El argumento central del proyecto —que un desarrollo asistido por agentes bien orquestado permite a una sola persona alcanzar niveles de calidad de un equipo pequeño en una fracción del tiempo— queda validado empíricamente por las métricas de la propia ejecución: 30 sesiones, ≈ 90 horas humanas totales, 200 + 219 tests verdes, 13 auditorías en verde, 45 decisiones documentadas, _stack_ moderno, cumplimiento RGPD/LSSI desde el primer día, defensa en profundidad real (no decorativa).
+
+La tesis no afirma que la IA _sustituya_ al ingeniero, sino que **un ingeniero con un sistema de orquestación maduro produce, con su mismo criterio, un alcance que sería difícil de abordar en solitario sin estas herramientas**. La cuantificación precisa del factor de mejora exigiría una metodología comparativa formal que excede el alcance de un caso de estudio único.
+
+Este resultado tiene implicaciones para la gestión de proyectos _software_: la unidad operativa puede ya no ser "el equipo de seis", sino "el ingeniero con su flujo de agentes". El proyecto no agota el debate, pero aporta un caso de estudio completo donde discutirlo.
+
+### E.2. Lecciones aprendidas
+
+- **La memoria es lo crítico.** El ingrediente diferencial frente a flujos asistidos clásicos no es el modelo, sino la disciplina de mantener un estado consultable entre sesiones.
+- **Las auditorías recurrentes no son opcionales.** Sin ellas, el desarrollo agéntico tiende a derivar a sobre-ingeniería y a inseguridad sutil.
+- **Las reglas valen más que los _prompts_.** Lo que se escribe una vez en `.claude/rules/` se aplica para siempre; lo que se dice en un _prompt_ sólo dura una sesión.
+- **El _commit log_ no sustituye al registro estructurado de decisiones.** Los _commits_ registran el _qué_; las decisiones registran el _por qué_.
+- **El humano sigue siendo el árbitro.** La autonomía de los agentes está acotada por la confianza ganada caso a caso, no concedida de entrada.
+
+### E.3. Limitaciones del trabajo
+
+- El módulo entrega 0.0.1, no un producto comercial. Faltan capas operativas (observabilidad completa, pen-test externo, BDR programada, _multi-tenancy_) discutidas en §12.
+- La metodología se valida con un caso. Generalizar a equipos o dominios distintos requiere replicación independiente.
+- La dependencia de un servicio comercial concreto (API de Anthropic) introduce un riesgo operacional que un proyecto crítico debería mitigar (modelos _self-hosted_, multi-vendor).
+
+## Anexo F. Inventario completo de agentes y comandos del sistema agéntico
+
+Inventario del sistema **realmente utilizado durante el desarrollo del proyecto**, declarado en `.claude/` del repositorio interno del autor.
+
+### F.1. Trece agentes vigentes agrupados por función
+
+| Grupo                         | Agentes                                                                 | Modifica código | Función                                                                                                |
+| ----------------------------- | ----------------------------------------------------------------------- | :-------------: | ------------------------------------------------------------------------------------------------------ |
+| Arquitectura y diseño (3)     | `spring-architect`, `angular-architect`, `ui-designer`                  |  parcial (UI)   | Diseño previo (planificación de _feature_) y auditoría posterior de arquitectura. `ui-designer` aplica el _design system_ en SCSS/HTML. |
+| Implementación (3)            | `spring-dev`, `angular-dev`, `angular-tester`                           |       ✓         | Escriben código de aplicación y tests (`spring-dev` para el _backend_, `angular-dev` para el _frontend_, `angular-tester` para tests Karma adicionales). |
+| Revisión (1)                  | `code-reviewer`                                                         |       ❌        | Revisa calidad de código: bugs, antipatrones, violaciones de convención.                              |
+| Auditoría (3)                 | `security-auditor`, `security-auditor-front`, `real-checker`            |       ❌        | OWASP _backend_ (`security-auditor`), client-side _frontend_ (`security-auditor-front`) y completitud frente al planning (`real-checker`). |
+| Utilidad (3)                  | `context-manager`, `guide-reader`, `postman-tester`                     |  parcial (docs) | Actualiza la memoria persistente entre sesiones, lee documentación de referencia y ejecuta la colección Postman con Newman. |
+
+### F.2. Diez comandos _slash_
+
+| Grupo                  | Comandos                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| Planificación (2)      | `/plan-feature`, `/gen-crud`                                                  |
+| Auditorías (4)         | `/audit-spring`, `/audit-angular`, `/audit-security`, `/audit-security-front` |
+| Ejecución y estado (4) | `/run-tests`, `/check-status`, `/save-context`, `/adapt-to-real` (deprecated tras la unificación de repositorios) |
+
+Para cada comando existe además una _skill_ equivalente (mismo nombre, declarada en `.claude/skills/`) que permite invocarlo desde cualquier sub-agente sin pasar por la línea de comandos del orquestador.
+
+### F.3. Tres reglas globales
+
+Vinculantes en cada sesión, declaradas en `.claude/rules/`:
+
+- `golden-rule.md` — dónde se escribe código (en los repositorios reales) frente a dónde se escribe documentación (en el repositorio interno del autor).
+- `domain-knowledge.md` — vocabulario y _enums_ del dominio Compapptition (roles, estados, formatos de competición).
+- `uiux-criteria.md` — criterios visuales y de UX del _design system_ propio.
+
+### F.4. Versión refactorizada publicada como _framework_
+
+Una versión depurada del sistema —con renombre canónico de los agentes auditores (`spring-auditor`, `angular-auditor` separados de los _architects_ que pasan a ser exclusivamente diseñadores), incorporación de comandos `/design-feature`, `/implement-feature` y `/review-feature` y formalización de tres plantillas de _handoff_ (`spec.template.md`, `implementation.template.md`, `review.template.md`)— se publica bajo licencia **MIT** en `compapptition-docs/.claude-system/` del repositorio público. Esa versión es **posterior al desarrollo del producto** y se ofrece como _framework_ reusable, no como reflejo literal del sistema realmente operado en este TFG.

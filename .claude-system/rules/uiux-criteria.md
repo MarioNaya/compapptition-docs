@@ -1,4 +1,4 @@
-# Criterios de UX/UI — Compapption
+# Criterios de UX/UI — Compapptition
 
 > Reglas globales de diseño visual y comportamiento UX que aplican a toda la app. Cualquier nueva pantalla debe respetarlas; cualquier excepción se justifica.
 

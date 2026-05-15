@@ -79,7 +79,7 @@ Configuración Angular:
 
 ```
 docker-compose.test.yml:
-  mysql:8           puerto 3307, DB `compapption_e2e`
+  mysql:8           puerto 3307, DB `compapptition_e2e`
   mailpit           SMTP 1025, web UI 8025
 ```
 

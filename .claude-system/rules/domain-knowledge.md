@@ -1,6 +1,6 @@
-# Conocimiento de dominio — Compapption
+# Conocimiento de dominio — Compapptition
 
-> Esta regla define **el vocabulario y los enums específicos del dominio Compapption**. Sirve para que Claude no introduzca renombres espontáneos en cada sesión.
+> Esta regla define **el vocabulario y los enums específicos del dominio Compapptition**. Sirve para que Claude no introduzca renombres espontáneos en cada sesión.
 >
 > Está pensada como **plantilla**: si la usas en otro proyecto, sustituye el contenido por tu propio dominio. Los patrones genéricos (controllers no contienen lógica, services no construyen respuestas HTTP, etc.) **no van aquí** — viven en el manual técnico, donde se mantienen sincronizados con el código.
 

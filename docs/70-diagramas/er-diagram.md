@@ -1,4 +1,4 @@
-# Diagrama Entidad-Relación — Compapption
+# Diagrama Entidad-Relación — Compapptition
 
 > Renderiza con cualquier visor Mermaid: GitHub, IntelliJ (plugin Mermaid), VS Code (extensión Markdown Preview Mermaid).
 

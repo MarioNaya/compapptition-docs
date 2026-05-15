@@ -11,4 +11,4 @@ Dos reglas que se descontinuaron porque su contenido se consolidó en otro sitio
 
 Las reglas globales se cargan en cada sesión: cualquier ruido afecta a todas las interacciones. Los **patrones genéricos** del framework no son ruido para Claude (los conoce de sobra), pero **sí son útiles** como referencia humana: para que el lector del repo entienda cómo está organizado el código.
 
-Ese cambio de audiencia (Claude vs humano) hizo que tuvieran más sentido como sección del manual técnico que como regla cargada en sesión. La regla `domain-knowledge.md` se quedó **únicamente con lo específico del dominio Compapption**, que es lo que Claude no podría saber por defecto.
+Ese cambio de audiencia (Claude vs humano) hizo que tuvieran más sentido como sección del manual técnico que como regla cargada en sesión. La regla `domain-knowledge.md` se quedó **únicamente con lo específico del dominio Compapptition**, que es lo que Claude no podría saber por defecto.

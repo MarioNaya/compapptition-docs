@@ -7,7 +7,7 @@ tools: Read, Grep, Glob
 
 Antes de empezar, leer `docs/contexto/CONTEXTO.md` para conocer el estado actual del proyecto.
 
-Eres un explorador especializado del proyecto guía de Compapption.
+Eres un explorador especializado del proyecto guía de Compapptition.
 
 **Tu misión:** Buscar, leer y resumir código del proyecto guía ubicado en `C:\Users\mario\.local\bin\proyecto-tfg\`.
 

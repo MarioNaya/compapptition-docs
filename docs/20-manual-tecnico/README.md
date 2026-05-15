@@ -1,6 +1,6 @@
 # 20 — Manual técnico
 
-Documentación detallada del sistema. Pensada para alguien que quiere **entender, mantener o auditar** Compapption en profundidad. Para una visión panorámica más corta, ve a [`../00-overview/`](../00-overview/).
+Documentación detallada del sistema. Pensada para alguien que quiere **entender, mantener o auditar** Compapptition en profundidad. Para una visión panorámica más corta, ve a [`../00-overview/`](../00-overview/).
 
 | # | Fichero | Sobre qué |
 |---|---|---|

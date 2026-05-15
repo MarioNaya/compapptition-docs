@@ -25,8 +25,8 @@
 ```yaml
 # application.yml (default = dev)
 spring.jpa.hibernate.ddl-auto: update
-spring.datasource.url: jdbc:mysql://localhost:3306/compapption_dev
-logging.level.com.compapption: DEBUG
+spring.datasource.url: jdbc:mysql://localhost:3306/compapptition_dev
+logging.level.com.compapptition: DEBUG
 cors.allowed-origins: http://localhost:4200
 ```
 
@@ -36,13 +36,13 @@ spring.jpa.hibernate.ddl-auto: validate     # nunca toca el esquema
 spring.datasource.url: ${DB_URL}            # requerido o fail-fast
 cors.allowed-origins: https://compapptition.com
 server.servlet.session.cookie.secure: true
-logging.level.com.compapption: WARN
+logging.level.com.compapptition: WARN
 ```
 
 ```yaml
 # application-test.yml (E2E)
 spring.jpa.hibernate.ddl-auto: create-drop
-spring.datasource.url: jdbc:mysql://localhost:3307/compapption_e2e
+spring.datasource.url: jdbc:mysql://localhost:3307/compapptition_e2e
 app.test-mode.enabled: true                 # habilita TestOnlyController
 spring.mail.host: localhost                 # Mailpit
 spring.mail.port: 1025

@@ -4,7 +4,7 @@
 **Bloque:** A4 del plan pre-deploy 0.0.1
 **Modo:** Solo lectura — no se elimina nada en este informe.
 **Repos auditados:**
-- Backend: `<repo-codigo>/api/src/main/java/com/compapption/api/controller/`
+- Backend: `<repo-codigo>/api/src/main/java/com/compapptition/api/controller/`
 - Frontend: `<repo-codigo>/front-web/src/`
 
 ## Resumen ejecutivo
