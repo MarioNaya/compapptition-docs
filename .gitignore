@@ -29,3 +29,7 @@ dist/
 *.pem
 *.key
 *-credentials.json
+
+# Entregables regenerables de la memoria (Pandoc → DOCX → PDF)
+docs/10-memoria/memoria-tfg.docx
+docs/10-memoria/memoria-tfg.pdf
